@@ -4,14 +4,16 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import { POST as coachPost } from './api/coach.ts'
+import { GET as healthGet } from './api/health.ts'
 import { POST as scammerPost } from './api/scammer.ts'
 
 type Handler = (req: Request) => Promise<Response>
 type Next = (err?: unknown) => void
 
-const routes: Record<string, Handler> = {
-  '/api/scammer': scammerPost,
-  '/api/coach': coachPost,
+const routes: Record<string, { method: 'GET' | 'POST'; handler: Handler }> = {
+  '/api/scammer': { method: 'POST', handler: scammerPost },
+  '/api/coach': { method: 'POST', handler: coachPost },
+  '/api/health': { method: 'GET', handler: healthGet },
 }
 
 async function readNodeBody(req: IncomingMessage): Promise<string> {
@@ -28,22 +30,23 @@ function localApi(mode: string): Plugin {
   }
   const middleware = async (req: IncomingMessage, res: ServerResponse, next: Next) => {
     const url = req.url ?? ''
-    const handler = routes[url.split('?')[0]]
-    if (!handler) return next()
-    if (req.method !== 'POST') {
+    const route = routes[url.split('?')[0]]
+    if (!route) return next()
+    if (req.method !== route.method) {
       res.statusCode = 405
-      res.setHeader('allow', 'POST')
+      res.setHeader('allow', route.method)
       res.end()
       return
     }
     try {
-      const body = await readNodeBody(req)
-      const response = await handler(
-        new Request('http://localhost' + url, {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body,
-        }),
+      const response = await route.handler(
+        route.method === 'GET'
+          ? new Request('http://localhost' + url)
+          : new Request('http://localhost' + url, {
+              method: 'POST',
+              headers: { 'content-type': 'application/json' },
+              body: await readNodeBody(req),
+            }),
       )
       res.statusCode = response.status
       response.headers.forEach((v, k) => res.setHeader(k, v))

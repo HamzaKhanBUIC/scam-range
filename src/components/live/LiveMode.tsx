@@ -5,8 +5,8 @@ import { Divider } from '@/components/stage/Divider'
 import { PERSONAS } from '@/data/personas'
 import { classify, mask } from '@/game/intent'
 import { TACTICS } from '@/game/tactics'
-import type { ChatTurn, Intent, Persona, Tactic } from '@/game/types'
-import { askCoach, askScammer } from '@/lib/ai'
+import type { AiFallbackReason, ChatTurn, Intent, Persona, Tactic } from '@/game/types'
+import { askCoach, askScammer, checkAi, type AiStatus } from '@/lib/ai'
 import { tagLine } from './localTags'
 
 const GOAL = 8
@@ -26,6 +26,27 @@ const VERIFY_RE =
   /\b(call|ring|visit|phone|ask|check with)\b.*\b(office|myself|directly|department|police|helpline)\b/i
 const intentOf = (text: string): Intent => (VERIFY_RE.test(text) ? 'verify' : classify(text))
 
+const REASON_TEXT: Record<AiFallbackReason, string> = {
+  no_key: 'no API key on this server',
+  rate_limited: 'too many players at once (Groq rate limit)',
+  timeout: "Groq didn't answer in time",
+  model_unavailable: "the AI model isn't available",
+  auth_failed: 'the API key was rejected',
+  upstream_error: 'Groq had an error',
+  bad_request: 'the request was rejected',
+  offline: "no internet or the API isn't running (plain `npm run dev` has none)",
+}
+const REASON_SHORT: Record<AiFallbackReason, string> = {
+  no_key: 'No API key on this server',
+  rate_limited: 'Groq rate limit',
+  timeout: "Groq didn't answer in time",
+  model_unavailable: 'AI model not available',
+  auth_failed: 'API key rejected',
+  upstream_error: 'Groq had an error',
+  bad_request: 'Request rejected',
+  offline: 'No internet or no API',
+}
+
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
 
 type Outcome = { won: boolean; reason: string }
@@ -38,6 +59,7 @@ export function LiveMode({ onExit }: { onExit: () => void }) {
   const [history, setHistory] = useState<ChatTurn[]>([])
   const [typing, setTyping] = useState(false)
   const [live, setLive] = useState<boolean | null>(null)
+  const [why, setWhy] = useState<AiFallbackReason | null>(null)
   const [control, setControl] = useState(55)
   const [outcome, setOutcome] = useState<Outcome | null>(null)
   const [tags, setTags] = useState<Tags>('loading')
@@ -75,6 +97,7 @@ export function LiveMode({ onExit }: { onExit: () => void }) {
     setPersona(p)
     setHistory([])
     setLive(null)
+    setWhy(null)
     setControl(55)
     setOutcome(null)
     setPhase('chat')
@@ -136,6 +159,7 @@ export function LiveMode({ onExit }: { onExit: () => void }) {
       ? reply.text
       : persona.fallbackLines[Math.min(countRef.current - 1, persona.fallbackLines.length - 1)]
     setLive(isLive)
+    setWhy('fallback' in reply ? (reply.reason ?? 'upstream_error') : null)
     setTyping(false)
     const after = [...next, { role: 'scammer' as const, text: line }]
     setHistory(after)
@@ -175,6 +199,7 @@ export function LiveMode({ onExit }: { onExit: () => void }) {
       history={history}
       typing={typing}
       live={live}
+      why={why}
       control={control}
       scammerCount={scammerCount}
       onSend={send}
@@ -183,6 +208,50 @@ export function LiveMode({ onExit }: { onExit: () => void }) {
         setPhase('pick')
       }}
     />
+  )
+}
+
+function AiStatusRow() {
+  const [status, setStatus] = useState<AiStatus | null>(null)
+  const [n, setN] = useState(0)
+  useEffect(() => {
+    let alive = true
+    void checkAi().then((s) => {
+      if (alive) setStatus(s)
+    })
+    return () => {
+      alive = false
+    }
+  }, [n])
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1" role="status">
+      {status === null ? (
+        <p className="text-[15px] text-ink-2">Checking AI…</p>
+      ) : status.ai === 'online' ? (
+        <p className="text-[15px] font-semibold text-secure">
+          Live AI online
+          {status.model && (
+            <span className="ml-2 font-mono text-[13px] font-normal text-ink-2">{status.model}</span>
+          )}
+        </p>
+      ) : (
+        <p className="text-[15px] text-ink">
+          AI offline: {REASON_TEXT[status.reason ?? 'offline']}, you'll chat with the scripted
+          scammer.
+        </p>
+      )}
+      <button
+        type="button"
+        className="btn-quiet min-h-11"
+        disabled={status === null}
+        onClick={() => {
+          setStatus(null)
+          setN((x) => x + 1)
+        }}
+      >
+        Check again
+      </button>
+    </div>
   )
 }
 
@@ -196,6 +265,7 @@ function Picker({ onPick, onExit }: { onPick: (p: Persona) => void; onExit: () =
           a code, money or personal info.
         </p>
       </div>
+      <AiStatusRow />
       <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {PERSONAS.map((p) => (
           <li key={p.id} className="grid grid-cols-1">
@@ -244,6 +314,7 @@ function Chat({
   history,
   typing,
   live,
+  why,
   control,
   scammerCount,
   onSend,
@@ -253,6 +324,7 @@ function Chat({
   history: ChatTurn[]
   typing: boolean
   live: boolean | null
+  why: AiFallbackReason | null
   control: number
   scammerCount: number
   onSend: (text: string) => void
@@ -303,6 +375,9 @@ function Chat({
           <div className="grid min-w-0 grid-cols-1">
             <span className="text-[17px] leading-tight font-semibold">{persona.name}</span>
             <span className="text-[15px] text-ink-2">{status}</span>
+            {live === false && why && (
+              <span className="text-[13px] text-ink-2">{REASON_SHORT[why]}</span>
+            )}
           </div>
         </div>
         <div

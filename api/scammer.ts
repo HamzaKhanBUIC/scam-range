@@ -21,21 +21,21 @@ const MAX_LEN = 400
 
 export async function POST(req: Request): Promise<Response> {
   const body = await readBody(req)
-  if (!body) return fallback()
+  if (!body) return fallback('bad_request')
   const { personaId, history } = body
-  if (typeof personaId !== 'string' || !Object.hasOwn(PERSONAS, personaId)) return fallback()
-  if (!Array.isArray(history) || history.length > MAX_TURNS) return fallback()
+  if (typeof personaId !== 'string' || !Object.hasOwn(PERSONAS, personaId)) return fallback('bad_request')
+  if (!Array.isArray(history) || history.length > MAX_TURNS) return fallback('bad_request')
 
   const messages: GroqMessage[] = [{ role: 'system', content: `${BASE}\n${PERSONAS[personaId]}` }]
   for (const turn of history as unknown[]) {
-    if (!turn || typeof turn !== 'object') return fallback()
+    if (!turn || typeof turn !== 'object') return fallback('bad_request')
     const { role, text } = turn as { role?: unknown; text?: unknown }
     if (
       (role !== 'scammer' && role !== 'you') ||
       typeof text !== 'string' ||
       text.length > MAX_LEN
     ) {
-      return fallback()
+      return fallback('bad_request')
     }
     messages.push({ role: role === 'scammer' ? 'assistant' : 'user', content: mask(text) })
   }
@@ -43,10 +43,10 @@ export async function POST(req: Request): Promise<Response> {
     messages.push({ role: 'user', content: '(The student picks up. Send your opening message.)' })
   }
 
-  const out = await callGroq(messages, { maxTokens: 120, temperature: 0.8 })
-  if (!out) return fallback()
-  const conceded = out.includes('[END]')
-  const text = out.replace(/\[END\]/g, '').trim()
-  if (!text) return fallback()
+  const res = await callGroq(messages, { maxTokens: 120, temperature: 0.8 })
+  if ('reason' in res) return fallback(res.reason)
+  const conceded = res.text.includes('[END]')
+  const text = res.text.replace(/\[END\]/g, '').trim()
+  if (!text) return fallback('upstream_error')
   return json(conceded ? { text, conceded: true } : { text })
 }

@@ -168,6 +168,17 @@ export interface ChatTurn {
   role: 'scammer' | 'you'
   text: string
 }
-export type ScammerReply = { text: string; conceded?: boolean } | { fallback: true }
+export type AiFallbackReason =
+  | 'no_key'
+  | 'rate_limited'
+  | 'timeout'
+  | 'model_unavailable'
+  | 'auth_failed'
+  | 'upstream_error'
+  | 'bad_request'
+  | 'offline'
+export type ScammerReply =
+  { text: string; conceded?: boolean } | { fallback: true; reason?: AiFallbackReason }
 export type CoachTags =
-  { tags: { line: number; tactics: Tactic[] }[]; score: number } | { fallback: true }
+  | { tags: { line: number; tactics: Tactic[] }[]; score: number }
+  | { fallback: true; reason?: AiFallbackReason }
