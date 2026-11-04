@@ -197,6 +197,15 @@ function Conversation({
     scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: 'smooth' })
   }, [state.transcript.length, typing, canReply])
 
+  // When the box shrinks (reply chips appear, the replay shield slides in), keep the newest line in view.
+  useEffect(() => {
+    const el = scroller.current
+    if (!el) return
+    const ro = new ResizeObserver(() => el.scrollTo({ top: el.scrollHeight }))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+
   const send = () => {
     if (!draft.trim()) {
       setError('Type a reply first, or tap one above.')
@@ -373,11 +382,12 @@ function ReplayShield({ state }: { state: GameState }) {
   const mission = getMission(state.missionId)
   const on = mission.defend.protections.filter((p) => state.protections.includes(p.id))
   return (
-    <div className="absolute inset-x-3 bottom-3 z-10 rounded-[18px] border-2 border-you bg-paper p-4">
+    // In the flow, not over it: the replay's newest lines stay visible above the shield.
+    <div className="mx-3 mb-3 shrink-0 rounded-[18px] border-2 border-you bg-paper px-4 py-3">
       <p className="flex items-center gap-2 text-[15px] font-semibold text-you">
         <ShieldCheck className="size-5" strokeWidth={2.25} aria-hidden /> Your protections are on
       </p>
-      <ul className="mt-2 space-y-1 text-[15px]">
+      <ul className="mt-1 space-y-0.5 text-[15px]">
         {on.map((p) => (
           <li key={p.id}>
             {p.id === 'safe-word' && state.safeWord ? `${p.label}: ${state.safeWord}` : p.label}

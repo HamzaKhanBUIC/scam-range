@@ -81,7 +81,7 @@ export function TopBar({
   const local = /localhost|127\.0\.0\.1|\[::1\]/.test(url)
 
   return (
-    <header className="mx-auto flex w-full max-w-[1120px] flex-wrap items-center gap-x-6 gap-y-3 px-4 py-2 md:px-6">
+    <header className="mx-auto flex w-full max-w-[1120px] flex-wrap items-center gap-x-6 gap-y-3 px-4 py-2 max-md:gap-x-2 md:px-6">
       <button
         type="button"
         className="press flex min-h-11 items-center gap-2.5 font-display text-[22px] font-semibold tracking-tight text-ink"
@@ -89,10 +89,10 @@ export function TopBar({
         aria-label="Scam Range, back to the home page"
       >
         <SplitMark />
-        Scam Range
+        <span className="max-sm:sr-only">Scam Range</span>
       </button>
 
-      <nav aria-label="Progress" className="order-3 w-full md:order-none md:w-auto md:flex-1">
+      <nav aria-label="Progress" className="hidden md:block md:flex-1">
         <ol className="flex gap-1 overflow-x-auto">
           {STEPS.map((s, i) => {
             const current = s.phases.includes(state.phase)
@@ -144,7 +144,7 @@ export function TopBar({
           <span className="hidden min-[1400px]:inline">Sources</span>
           <span className="sr-only min-[1400px]:hidden">Sources</span>
         </button>
-        <button type="button" className="btn-quiet" onClick={() => setQr(true)}>
+        <button type="button" className="btn-quiet max-md:hidden" onClick={() => setQr(true)}>
           <QrCode className="size-5" strokeWidth={2.25} aria-hidden />{' '}
           <span className="hidden min-[1400px]:inline">Play on your phone</span>
           <span className="sr-only min-[1400px]:hidden">Play on your phone</span>

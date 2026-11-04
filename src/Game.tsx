@@ -75,14 +75,19 @@ export function Game({ route }: { route: Exclude<Route, { name: 'home' }> }) {
 
   return (
     <>
-      <div className="flex min-h-dvh flex-col overflow-x-hidden">
+      <div
+        className={`flex min-h-dvh flex-col overflow-x-clip ${
+          // On a phone the call screen is the whole screen: no page scroll while you play.
+          screen === 'stage' && !live ? 'max-md:h-dvh max-md:min-h-[600px]' : ''
+        }`}
+      >
         <TopBar
           state={state}
           dispatch={dispatch}
           onHome={() => go({ name: 'home' })}
           onWeek={exitLive}
         />
-        <main className="flex flex-1 flex-col">
+        <main className="flex min-h-0 flex-1 flex-col">
           {live && <LiveMode onExit={exitLive} />}
           {!live && state.phase === 'brief' && (
             <Brief state={state} dispatch={dispatch} onLive={() => setLive(true)} />
@@ -97,7 +102,7 @@ export function Game({ route }: { route: Exclude<Route, { name: 'home' }> }) {
           {!live && state.phase === 'pass' && <PassCard state={state} dispatch={dispatch} />}
         </main>
         <footer
-          className={`px-4 py-4 text-center text-[14px] text-ink-2 ${screen === 'stage' ? '[@media(max-height:900px)]:hidden' : ''}`}
+          className={`px-4 py-4 text-center text-[14px] text-ink-2 ${screen === 'stage' ? 'max-md:hidden [@media(max-height:900px)]:hidden' : ''}`}
         >
           Fictional simulation. Everyone and everything here is made up.
         </footer>

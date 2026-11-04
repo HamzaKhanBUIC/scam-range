@@ -33,6 +33,7 @@ export function Stage({ state, dispatch }: { state: GameState; dispatch: Dispatc
 
   const takeover = state.phase === 'outcome' && state.outcome === 'takeover'
   const safe = state.phase === 'outcome' && state.outcome === 'safe'
+  const replaying = state.phase === 'replay'
 
   let headline = controlLabel(state.control)
   let tone = state.control < 40 ? 'text-scam' : 'text-ink'
@@ -63,7 +64,7 @@ export function Stage({ state, dispatch }: { state: GameState; dispatch: Dispatc
 
   return (
     <LayoutGroup>
-      <div className="relative isolate flex-1 overflow-hidden">
+      <div className="relative isolate flex min-h-0 flex-1 flex-col overflow-hidden">
         {/* The darkness spreads across the stage: it creeps toward your phone as control drops. */}
         <div className="pointer-events-none absolute inset-0 -z-10 hidden md:block" aria-hidden>
           <motion.div
@@ -77,7 +78,7 @@ export function Stage({ state, dispatch }: { state: GameState; dispatch: Dispatc
             }
           />
         </div>
-        <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-3 px-4 pb-4 md:px-6">
+        <div className="mx-auto flex min-h-0 w-full max-w-[1120px] flex-1 flex-col gap-3 px-4 pb-4 md:flex-none md:px-6">
           <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
             <div className="min-w-0">
               <p
@@ -88,7 +89,7 @@ export function Stage({ state, dispatch }: { state: GameState; dispatch: Dispatc
               <AnimatePresence mode="wait">
                 <motion.h1
                   key={headline}
-                  className={`font-display text-[clamp(24px,4vh,40px)] leading-[1.05] font-semibold tracking-tight md:max-w-[min(38vw,520px)] ${tone}`}
+                  className={`font-display text-[22px] leading-[1.05] md:text-[clamp(24px,4vh,40px)] font-semibold tracking-tight md:max-w-[min(38vw,520px)] ${tone}`}
                   initial={{ opacity: 0, y: takeover ? 12 : 4 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
@@ -158,12 +159,12 @@ export function Stage({ state, dispatch }: { state: GameState; dispatch: Dispatc
           </div>
 
           <div
-            className="grid grid-cols-1 justify-items-center gap-6 md:grid-cols-[1fr_auto_1fr] md:items-stretch"
+            className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)] justify-items-center gap-6 md:flex-none md:grid-cols-[1fr_auto_1fr] md:grid-rows-none md:items-stretch"
             style={{ perspective: d3.on3d ? 1600 : undefined }}
             {...d3.handlers}
           >
             <motion.div
-              className="w-full md:justify-self-end [&_.phone]:md:shadow-[3px_0_0_0_#aeb6c6,0_24px_48px_-24px_rgba(0,0,0,0.3)]"
+              className={`w-full max-md:h-full max-md:[&_.phone]:h-full max-md:[&_.phone]:min-h-[380px] md:justify-self-end ${replaying ? 'max-md:hidden' : ''} [&_.phone]:md:shadow-[3px_0_0_0_#aeb6c6,0_24px_48px_-24px_rgba(0,0,0,0.3)]`}
               style={{ maxWidth: 380, ...d3.youStyle }}
             >
               <YourPhone
@@ -183,8 +184,9 @@ export function Stage({ state, dispatch }: { state: GameState; dispatch: Dispatc
                 Scammer
               </span>
             </div>
+            {/* On a phone the replay is the payoff, and it plays on their screen: show theirs instead of yours. */}
             <motion.div
-              className="hidden w-full md:block md:justify-self-start [&_.phone]:md:shadow-[-3px_0_0_0_#000,0_24px_48px_-24px_rgba(0,0,0,0.3)]"
+              className={`w-full md:block md:justify-self-start ${replaying ? 'max-md:h-full max-md:[&_.phone]:h-full max-md:[&_.phone]:min-h-[380px]' : 'hidden'} [&_.phone]:md:shadow-[-3px_0_0_0_#000,0_24px_48px_-24px_rgba(0,0,0,0.3)]`}
               style={{ maxWidth: 380, ...d3.scamStyle }}
               animate={{ scale: d3.takeScale }}
               transition={{ type: 'tween', ease: [0.2, 0, 0, 1], duration: 0.4 }}
@@ -198,7 +200,11 @@ export function Stage({ state, dispatch }: { state: GameState; dispatch: Dispatc
             </motion.div>
           </div>
 
-          <button type="button" className="btn-line w-full md:hidden" onClick={() => setPeek(true)}>
+          <button
+            type="button"
+            className={`btn-line w-full md:hidden ${replaying ? 'hidden' : ''}`}
+            onClick={() => setPeek(true)}
+          >
             <Eye className="size-5" strokeWidth={2.25} aria-hidden /> See the scammer's screen
           </button>
           <Sheet open={peek} onOpenChange={setPeek}>

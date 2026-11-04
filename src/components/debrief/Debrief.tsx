@@ -27,7 +27,7 @@ export function Debrief({ state, dispatch }: { state: GameState; dispatch: Dispa
 
   function pick(tactic: Tactic) {
     if (!selected) {
-      setHint('Pick a line on the left first.')
+      setHint('Pick a line they said first.')
       return
     }
     setHint('')
@@ -109,23 +109,32 @@ export function Debrief({ state, dispatch }: { state: GameState; dispatch: Dispa
           </ul>
         </section>
 
-        <section aria-labelledby="tricks-h" className="min-w-0">
-          <h2 id="tricks-h" className="mb-3 text-[15px] font-semibold text-ink-2">
+        <section
+          aria-labelledby="tricks-h"
+          className={`min-w-0 ${
+            // On a phone the tricks ride along at the bottom of the screen, so a line and
+            // its trick are both in reach without scrolling back and forth.
+            allFound
+              ? ''
+              : 'max-lg:sticky max-lg:bottom-0 max-lg:z-10 max-lg:-mx-4 max-lg:border-t-2 max-lg:border-ink max-lg:bg-stage max-lg:px-4 max-lg:pt-3 max-lg:pb-[max(8px,env(safe-area-inset-bottom))]'
+          }`}
+        >
+          <h2 id="tricks-h" className="mb-3 text-[15px] font-semibold text-ink-2 max-lg:mb-2">
             Tricks
           </h2>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-3 gap-2 lg:grid-cols-2 lg:gap-3">
             {tactics.map((t) => (
               <button
                 key={t}
                 type="button"
                 onClick={() => pick(t)}
-                className="press min-h-12 rounded-[12px] border-2 border-ink/80 bg-paper px-3 py-2 text-left text-[15px] font-semibold text-ink hover:border-ink"
+                className="press min-h-12 rounded-[12px] border-2 border-ink/80 bg-paper px-2 py-1.5 text-center text-[15px] leading-tight font-semibold text-ink hover:border-ink lg:px-3 lg:py-2 lg:text-left"
               >
                 {TACTICS[t].label}
               </button>
             ))}
           </div>
-          <p className="mt-3 min-h-6 text-[15px] text-ink-2" aria-live="polite">
+          <p className="mt-3 min-h-6 text-[15px] text-ink-2 max-lg:mt-1.5" aria-live="polite">
             {hint}
           </p>
         </section>

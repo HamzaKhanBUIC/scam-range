@@ -67,16 +67,17 @@ export function Defend({ state, dispatch }: { state: GameState; dispatch: Dispat
                   aria-checked={on}
                   aria-labelledby={labelId}
                   onClick={() => dispatch({ type: 'TOGGLE_PROTECTION', id: p.id })}
-                  className="press flex shrink-0 items-center gap-3 rounded-full"
+                  className="press flex shrink-0 items-center gap-2 rounded-full sm:gap-3"
                 >
                   <span
-                    className={`relative block h-14 w-[100px] rounded-full border-2 border-ink transition-colors duration-150 ease-out ${
+                    className={`relative block h-11 w-[78px] rounded-full sm:h-14 sm:w-[100px] border-2 border-ink transition-colors duration-150 ease-out ${
                       on ? 'bg-you' : 'bg-stage'
                     }`}
                   >
                     <span
-                      className="absolute top-[2px] left-[2px] block size-[48px] rounded-full border-2 border-ink bg-paper shadow-[inset_0_-4px_0_rgba(0,0,0,0.14)] transition-transform duration-150 ease-out"
-                      style={{ transform: on ? 'translateX(44px)' : 'translateX(0)' }}
+                      className={`absolute top-[2px] left-[2px] block size-[36px] rounded-full border-2 border-ink bg-paper shadow-[inset_0_-4px_0_rgba(0,0,0,0.14)] transition-transform duration-150 ease-out sm:size-[48px] ${
+                        on ? 'translate-x-[34px] sm:translate-x-[44px]' : 'translate-x-0'
+                      }`}
                     />
                   </span>
                   <span className="w-9 text-left text-[17px] font-semibold text-ink">
