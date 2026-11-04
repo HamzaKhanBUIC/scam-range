@@ -4,7 +4,8 @@ import { DEFAULT_MODEL, callGroq, json } from './_shared.js'
 export async function GET(): Promise<Response> {
   const t0 = Date.now()
   const res = await callGroq([{ role: 'user', content: 'Reply with the word ok.' }], {
-    maxTokens: 5,
+    // gpt-oss reasons before answering; 5 tokens left the reply empty and read as an error.
+    maxTokens: 64,
     temperature: 0,
   })
   if ('reason' in res) return json({ ai: 'offline', reason: res.reason })
