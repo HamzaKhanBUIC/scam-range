@@ -32,3 +32,6 @@ dist-ssr
 .vercel
 
 .vercel
+
+# Offline build intermediates (offline/ScamRange.html IS committed)
+dist-offline

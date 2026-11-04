@@ -6,6 +6,15 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev"],
       "port": 5173
+    },
+    {
+      "name": "offline-check",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "-e",
+        "const fs=require('fs');require('http').createServer((q,s)=>{if(q.url.startsWith('/api')){s.statusCode=404;return s.end()}s.setHeader('content-type','text/html; charset=utf-8');s.end(fs.readFileSync('offline/ScamRange.html'))}).listen(5600,()=>console.log('offline file on http://localhost:5600'))"
+      ],
+      "port": 5600
     }
   ]
 }

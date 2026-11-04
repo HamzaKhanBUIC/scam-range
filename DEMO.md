@@ -11,3 +11,9 @@ Main option: open https://hackathon-app-silk.vercel.app on any phone or laptop. 
    - Use the Wi-Fi IP, not 192.168.56.1 (that is a virtual adapter).
 4. Click "Watch the demo", or open `/?demo=1`, to play the 90-second run automatically. "Stop demo" ends it.
 5. If the Wi-Fi isolates devices (school networks often do), switch to a phone hotspot.
+
+## Backup on any PC
+
+1. **No Node, no internet:** copy `offline/ScamRange.html` to the PC (USB stick, or download it from GitHub), double-click it, and use Chrome or Edge. It runs in scripted mode, Live AI shows "offline", and "Watch the demo" works. Rebuild it with `npm run offline`.
+2. **PC with Node:** double-click `Start Scam Range.bat`. It installs, builds and serves on http://localhost:4173 (phones on the same Wi-Fi use the "Network" URL). Put `GROQ_API_KEY` in `.env.local` for live AI.
+3. **Live cloud link:** https://hackathon-app-silk.vercel.app

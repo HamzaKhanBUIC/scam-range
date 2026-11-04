@@ -34,7 +34,7 @@ const REASON_TEXT: Record<AiFallbackReason, string> = {
   auth_failed: 'the API key was rejected',
   upstream_error: 'Groq had an error',
   bad_request: 'the request was rejected',
-  offline: "no internet or the API isn't running (plain `npm run dev` has none)",
+  offline: 'no internet or no AI server on this copy',
 }
 const REASON_SHORT: Record<AiFallbackReason, string> = {
   no_key: 'No API key on this server',
@@ -231,7 +231,9 @@ function AiStatusRow() {
         <p className="text-[15px] font-semibold text-secure">
           Live AI online
           {status.model && (
-            <span className="ml-2 font-mono text-[13px] font-normal text-ink-2">{status.model}</span>
+            <span className="ml-2 font-mono text-[13px] font-normal text-ink-2">
+              {status.model}
+            </span>
           )}
         </p>
       ) : (
