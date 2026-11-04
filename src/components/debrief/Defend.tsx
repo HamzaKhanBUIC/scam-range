@@ -37,7 +37,7 @@ export function Defend({ state, dispatch }: { state: GameState; dispatch: Dispat
           const fact = facts.find((f) => f.id === p.factId)
           const labelId = `prot-${p.id}`
           return (
-            <li key={p.id} className="rounded-[16px] border-2 border-line bg-paper p-4">
+            <li key={p.id} className="rounded-[16px] border-2 border-ink bg-paper p-4">
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
                   <p id={labelId} className="text-[17px] font-semibold text-ink">
@@ -63,19 +63,19 @@ export function Defend({ state, dispatch }: { state: GameState; dispatch: Dispat
                   aria-checked={on}
                   aria-labelledby={labelId}
                   onClick={() => dispatch({ type: 'TOGGLE_PROTECTION', id: p.id })}
-                  className="press flex shrink-0 items-center gap-2 rounded-full"
+                  className="press flex shrink-0 items-center gap-3 rounded-full"
                 >
                   <span
-                    className={`relative block h-11 w-[76px] rounded-full border-2 border-ink ${
+                    className={`relative block h-14 w-[100px] rounded-full border-2 border-ink transition-colors duration-150 ease-out ${
                       on ? 'bg-you' : 'bg-stage'
                     }`}
                   >
                     <span
-                      className="absolute top-[3px] left-[3px] block size-[34px] rounded-full border-2 border-ink bg-paper transition-transform duration-150 ease-out"
-                      style={{ transform: on ? 'translateX(32px)' : 'translateX(0)' }}
+                      className="absolute top-[2px] left-[2px] block size-[48px] rounded-full border-2 border-ink bg-paper shadow-[inset_0_-4px_0_rgba(0,0,0,0.14)] transition-transform duration-150 ease-out"
+                      style={{ transform: on ? 'translateX(44px)' : 'translateX(0)' }}
                     />
                   </span>
-                  <span className="w-8 text-left text-[15px] font-semibold text-ink">
+                  <span className="w-9 text-left text-[17px] font-semibold text-ink">
                     {on ? 'On' : 'Off'}
                   </span>
                 </button>

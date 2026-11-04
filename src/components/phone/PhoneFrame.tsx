@@ -17,7 +17,7 @@ export function PhoneFrame({
     <section
       aria-label={label}
       className={cn(
-        'phone shadow-[0_2px_0_2px_rgba(18,26,51,0.08),0_24px_48px_-24px_rgba(18,26,51,0.35)]',
+        'phone shadow-[0_2px_0_2px_rgba(0,0,0,0.08),0_24px_48px_-24px_rgba(0,0,0,0.3)]',
         tone === 'day' ? 'bg-[#d9dee8]' : 'bg-[#05060d]',
         className,
       )}

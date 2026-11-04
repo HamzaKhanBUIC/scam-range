@@ -34,7 +34,7 @@ export function Divider({
       aria-valuemax={100}
       aria-valuenow={Math.round(control)}
       aria-valuetext={`You ${Math.round(control)} percent, scammer ${100 - Math.round(control)} percent`}
-      className={cn('relative shrink-0 rounded-full bg-scam', v ? 'h-full w-3' : 'h-2.5 w-full')}
+      className={cn('relative shrink-0 rounded-full bg-scam', v ? 'min-h-0 w-3 flex-1' : 'h-2.5 w-full')}
     >
       <motion.div
         className={cn('absolute inset-0 rounded-full bg-you', v ? 'origin-top' : 'origin-left')}

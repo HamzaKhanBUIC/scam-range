@@ -45,120 +45,128 @@ export function Stage({ state, dispatch }: { state: GameState; dispatch: Dispatc
 
   const finished = takeover ? takeoverStep >= 4 : safe
 
+  // How much of the stage the darkness covers, anchored to the right edge (scaleX only).
+  let night = Math.max(0.06, (100 - state.control) / 100)
+  if (takeover) night = takeoverStep >= 2 ? 1 : night
+  if (state.phase === 'replay')
+    night = state.replayWon === null ? 0.5 : state.replayWon ? 0.15 : 0.92
+
   return (
     <LayoutGroup>
-      <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-4 px-4 pb-6 md:px-6">
-        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-          <div className="min-w-0">
-            <p className="text-[15px] font-semibold text-ink-2">
-              {mission.day}: {mission.title}, {state.difficulty === 'easy' ? 'Fresher' : 'Senior'}
-            </p>
-            <AnimatePresence mode="wait">
-              <motion.h1
-                key={headline}
-                className={`font-display text-[clamp(26px,4.4vh,44px)] leading-[1.05] font-semibold tracking-tight ${tone}`}
-                initial={{ opacity: 0, y: takeover ? 12 : 4 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                transition={{
-                  type: 'spring',
-                  bounce: 0,
-                  visualDuration: takeover ? 0.35 : 0.2,
-                  delay: takeover ? 0.9 : 0,
-                }}
+      <div className="relative isolate flex-1 overflow-hidden">
+        {/* The darkness spreads across the stage: it creeps toward your phone as control drops. */}
+        <div className="pointer-events-none absolute inset-0 -z-10 hidden md:block" aria-hidden>
+          <motion.div
+            className="absolute inset-0 origin-right bg-night"
+            initial={false}
+            animate={{ scaleX: night }}
+            transition={
+              takeover && takeoverStep >= 2
+                ? { type: 'tween', ease: [0.7, 0, 0.2, 1], duration: 0.45 }
+                : { type: 'spring', bounce: 0, visualDuration: 0.5, delay: 0.4 }
+            }
+          />
+        </div>
+        <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-3 px-4 pb-4 md:px-6">
+          <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+            <div className="min-w-0">
+              <p
+                className={`text-[15px] font-semibold ${night >= 0.9 ? 'text-night-ink-2' : 'text-ink-2'}`}
               >
-                {headline}
-              </motion.h1>
-            </AnimatePresence>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {takeover && !finished && (
-              <button
-                type="button"
-                className="btn-quiet"
-                onClick={() => takeoverStep < 4 && skipTakeover()}
-              >
-                <SkipForward className="size-5" strokeWidth={2.25} aria-hidden /> Skip
-              </button>
-            )}
-            {finished && (
-              <button
-                type="button"
-                className="btn-you"
-                onClick={() => dispatch({ type: 'ADVANCE', phase: 'debrief' })}
-                autoFocus
-              >
-                Find the tricks they used
-              </button>
-            )}
-            {state.phase === 'replay' && state.replayWon !== null && (
-              <>
+                {mission.day}: {mission.title}, {state.difficulty === 'easy' ? 'Fresher' : 'Senior'}
+              </p>
+              <AnimatePresence mode="wait">
+                <motion.h1
+                  key={headline}
+                  className={`font-display text-[clamp(24px,4vh,40px)] leading-[1.05] font-semibold tracking-tight md:max-w-[min(38vw,520px)] ${tone}`}
+                  initial={{ opacity: 0, y: takeover ? 12 : 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  transition={{
+                    type: 'spring',
+                    bounce: 0,
+                    visualDuration: takeover ? 0.35 : 0.2,
+                    delay: takeover ? 0.9 : 0,
+                  }}
+                >
+                  {headline}
+                </motion.h1>
+              </AnimatePresence>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {takeover && !finished && (
                 <button
                   type="button"
                   className="btn-line"
-                  onClick={() => dispatch({ type: 'GO', phase: 'defend' })}
+                  onClick={() => takeoverStep < 4 && skipTakeover()}
                 >
-                  Change protections
+                  <SkipForward className="size-5" strokeWidth={2.25} aria-hidden /> Skip
                 </button>
-                {state.replayWon && (
+              )}
+              {finished && (
+                <button
+                  type="button"
+                  className="btn-you"
+                  onClick={() => dispatch({ type: 'ADVANCE', phase: 'debrief' })}
+                  autoFocus
+                >
+                  Find the tricks they used
+                </button>
+              )}
+              {state.phase === 'replay' && state.replayWon !== null && (
+                <>
                   <button
                     type="button"
-                    className="btn-you"
-                    onClick={() => dispatch({ type: 'ADVANCE', phase: 'pass' })}
-                    autoFocus
+                    className="btn-line"
+                    onClick={() => dispatch({ type: 'GO', phase: 'defend' })}
                   >
-                    <ShieldCheck className="size-5" strokeWidth={2.25} aria-hidden /> Get your pass
+                    Change protections
                   </button>
-                )}
-              </>
-            )}
+                  {state.replayWon && (
+                    <button
+                      type="button"
+                      className="btn-you"
+                      onClick={() => dispatch({ type: 'ADVANCE', phase: 'pass' })}
+                      autoFocus
+                    >
+                      <ShieldCheck className="size-5" strokeWidth={2.25} aria-hidden /> Get your
+                      pass
+                    </button>
+                  )}
+                </>
+              )}
+            </div>
           </div>
-        </div>
 
-        {/* Mobile: the divider becomes a thin bar along the top */}
-        <div className="md:hidden">
-          <Divider control={state.control} preview={preview} orientation="horizontal" />
-          <div className="mt-1.5 flex justify-between text-[13px] font-semibold">
-            <span className="text-you">You</span>
-            <span className="text-scam">Scammer</span>
+          {/* Mobile: the divider becomes a thin bar along the top */}
+          <div className="md:hidden">
+            <Divider control={state.control} preview={preview} orientation="horizontal" />
+            <div className="mt-1.5 flex justify-between text-[13px] font-semibold">
+              <span className="text-you">You</span>
+              <span className="text-scam">Scammer</span>
+            </div>
           </div>
-        </div>
 
-        <div className="grid grid-cols-1 justify-items-center gap-6 md:grid-cols-[1fr_auto_1fr] md:items-stretch">
-          <div className="w-full md:justify-self-end" style={{ maxWidth: 380 }}>
-            <YourPhone
-              state={state}
-              dispatch={dispatch}
-              typing={typing.active}
-              takeoverStep={takeoverStep}
-              onPreview={setPreview}
-            />
-          </div>
-          <div className="hidden flex-col items-center gap-2 py-10 md:flex">
-            <span className="text-[13px] font-semibold text-you">You</span>
-            <Divider control={state.control} preview={preview} orientation="vertical" />
-            <span className="text-[13px] font-semibold text-scam">Scammer</span>
-          </div>
-          <div className="hidden w-full md:block md:justify-self-start" style={{ maxWidth: 380 }}>
-            <ScammerPhone
-              state={state}
-              typing={typing}
-              takeoverStep={takeoverStep}
-              replay={replay}
-            />
-          </div>
-        </div>
-
-        <button type="button" className="btn-line w-full md:hidden" onClick={() => setPeek(true)}>
-          <Eye className="size-5" strokeWidth={2.25} aria-hidden /> See the scammer's screen
-        </button>
-        <Sheet open={peek} onOpenChange={setPeek}>
-          <SheetContent side="bottom" className="max-h-[88dvh] overflow-y-auto bg-stage p-4">
-            <SheetHeader className="p-0">
-              <SheetTitle>The scammer's screen</SheetTitle>
-              <SheetDescription>What they see and plan while they talk to you.</SheetDescription>
-            </SheetHeader>
-            <div className="mx-auto w-full max-w-[380px]">
+          <div className="grid grid-cols-1 justify-items-center gap-6 md:grid-cols-[1fr_auto_1fr] md:items-stretch">
+            <div className="w-full md:justify-self-end" style={{ maxWidth: 380 }}>
+              <YourPhone
+                state={state}
+                dispatch={dispatch}
+                typing={typing.active}
+                takeoverStep={takeoverStep}
+                onPreview={setPreview}
+              />
+            </div>
+            <div className="hidden flex-col items-center gap-2 py-8 md:flex">
+              <span className="rounded-full border-2 border-you bg-paper px-2.5 py-0.5 text-[14px] font-semibold text-you">
+                You
+              </span>
+              <Divider control={state.control} preview={preview} orientation="vertical" />
+              <span className="rounded-full border-2 border-scam bg-night px-2.5 py-0.5 text-[14px] font-semibold text-night-ink">
+                Scammer
+              </span>
+            </div>
+            <div className="hidden w-full md:block md:justify-self-start" style={{ maxWidth: 380 }}>
               <ScammerPhone
                 state={state}
                 typing={typing}
@@ -166,8 +174,28 @@ export function Stage({ state, dispatch }: { state: GameState; dispatch: Dispatc
                 replay={replay}
               />
             </div>
-          </SheetContent>
-        </Sheet>
+          </div>
+
+          <button type="button" className="btn-line w-full md:hidden" onClick={() => setPeek(true)}>
+            <Eye className="size-5" strokeWidth={2.25} aria-hidden /> See the scammer's screen
+          </button>
+          <Sheet open={peek} onOpenChange={setPeek}>
+            <SheetContent side="bottom" className="max-h-[88dvh] overflow-y-auto bg-stage p-4">
+              <SheetHeader className="p-0">
+                <SheetTitle>The scammer's screen</SheetTitle>
+                <SheetDescription>What they see and plan while they talk to you.</SheetDescription>
+              </SheetHeader>
+              <div className="mx-auto w-full max-w-[380px]">
+                <ScammerPhone
+                  state={state}
+                  typing={typing}
+                  takeoverStep={takeoverStep}
+                  replay={replay}
+                />
+              </div>
+            </SheetContent>
+          </Sheet>
+        </div>
       </div>
     </LayoutGroup>
   )

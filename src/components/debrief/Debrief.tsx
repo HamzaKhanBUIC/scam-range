@@ -56,13 +56,13 @@ export function Debrief({ state, dispatch }: { state: GameState; dispatch: Dispa
           <h2 id="said-h" className="mb-3 text-[15px] font-semibold text-ink-2">
             What they said
           </h2>
-          <ul className="grid grid-cols-1 gap-3">
-            {lines.map((l) => {
+          <ul className="grid grid-cols-1 gap-5">
+            {lines.map((l, i) => {
               const cited = state.citations[l.id]
               const isSel = selected === l.id
               const missed = state.miss?.lineId === l.id && !cited
               return (
-                <li key={l.id}>
+                <li key={l.id} className="relative">
                   <button
                     type="button"
                     aria-pressed={isSel}
@@ -71,32 +71,34 @@ export function Debrief({ state, dispatch }: { state: GameState; dispatch: Dispa
                       setSelected(isSel ? null : l.id)
                       setHint('')
                     }}
-                    className={`press block w-full rounded-[12px] border-2 px-4 py-3 text-left text-[17px] leading-snug ${
+                    style={{ rotate: `${i % 2 ? 0.3 : -0.3}deg` }}
+                    className={`press block w-full rounded-[4px] border-2 bg-paper px-4 py-3.5 pr-4 text-left text-[17px] leading-snug text-ink ${
                       cited
-                        ? 'border-ink bg-caution text-ink'
+                        ? 'border-ink pt-5 shadow-[0_3px_0_0_var(--ink)]'
                         : isSel
-                          ? 'border-you bg-paper text-ink'
-                          : 'border-line bg-paper text-ink hover:border-ink'
+                          ? '-translate-y-0.5 border-you shadow-[0_5px_0_0_var(--you)]'
+                          : 'border-line shadow-[0_3px_0_0_var(--line)] hover:border-ink hover:shadow-[0_3px_0_0_var(--ink)]'
                     }`}
                   >
                     {l.text}
                   </button>
                   {cited && (
-                    <motion.div
-                      initial={{ scale: 1.15, opacity: 0 }}
-                      animate={{ scale: 1, opacity: 1 }}
-                      transition={{ type: 'spring', bounce: 0, duration: 0.2 }}
-                      className="mt-2 ml-1"
-                    >
-                      <span className="inline-flex items-center gap-1.5 rounded-[8px] border-2 border-ink bg-paper px-2.5 py-1 text-[15px] font-semibold text-ink">
-                        <Check size={16} strokeWidth={2.5} aria-hidden="true" />
+                    <>
+                      <motion.span
+                        initial={{ scale: 1.15, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        transition={{ type: 'tween', ease: 'easeOut', duration: 0.12 }}
+                        style={{ rotate: -4 }}
+                        className="pointer-events-none absolute -top-3.5 right-3 inline-flex items-center gap-1.5 rounded-[6px] border-[3px] border-ink bg-paper px-2.5 py-1 font-display text-[15px] leading-none font-semibold text-ink"
+                      >
+                        <Check size={16} strokeWidth={3} aria-hidden="true" />
                         {TACTICS[cited].label}
-                      </span>
-                      <p className="mt-1.5 text-[15px] text-ink-2">{TACTICS[cited].coach}</p>
-                    </motion.div>
+                      </motion.span>
+                      <p className="mt-4 ml-1 text-[15px] text-ink-2">{TACTICS[cited].coach}</p>
+                    </>
                   )}
                   {missed && (
-                    <p role="alert" className="mt-2 ml-1 text-[15px] font-semibold text-ink">
+                    <p role="alert" className="mt-3 ml-1 text-[15px] font-semibold text-ink">
                       Not that one. Look at the words again.
                     </p>
                   )}
@@ -131,15 +133,19 @@ export function Debrief({ state, dispatch }: { state: GameState; dispatch: Dispa
       <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-[1.2fr_1fr]">
         <section
           aria-labelledby="scale-h"
-          className="min-w-0 rounded-[16px] border-2 border-ink bg-paper p-5"
+          className="min-w-0 border-y-2 border-ink bg-paper px-4 py-4"
         >
           <h2 id="scale-h" className="text-[15px] font-semibold text-ink-2">
-            How hard was it to spot
+            Assessment, NIST Phish Scale
           </h2>
-          <p className="mt-3 font-display text-2xl leading-tight font-semibold text-ink sm:text-3xl">
-            {scale.rating.charAt(0).toUpperCase() + scale.rating.slice(1)}
+          <p className="mt-3 flex items-end gap-3">
+            <span className="shrink-0 text-[17px] font-semibold text-ink">Difficulty to spot</span>
+            <span className="mb-1.5 min-w-4 flex-1 border-b-2 border-dotted border-ink/60" aria-hidden />
+            <span className="rounded-[6px] border-[3px] border-ink px-2.5 py-1 text-right font-display text-[18px] leading-tight font-semibold text-ink">
+              {scale.rating.charAt(0).toUpperCase() + scale.rating.slice(1)}
+            </span>
           </p>
-          <p className="mt-3 text-[17px] text-ink">
+          <p className="mt-4 text-[17px] text-ink">
             This {noun} had <span className="num">{scale.cues}</span> cues and a {scale.premise}{' '}
             premise, so NIST&apos;s Phish Scale rates it {scale.rating}.
           </p>

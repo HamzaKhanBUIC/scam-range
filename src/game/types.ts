@@ -63,6 +63,8 @@ export interface ScriptNode {
   /** A toast that lands on your phone, e.g. the OTP. Code is fictional, e.g. '849 201'. */
   notification?: { app: string; text: string; code?: string }
   /** Reply options. Absent = auto-advance via `next`, or this node is an ending. */
+  /** A document the scammer sends, e.g. a fake fee bill PDF. `detail` holds the cue (e.g. a changed 1-Link ID). */
+  attachment?: { title: string; detail: string }
   choices?: Choice[]
   next?: string
   ending?: 'takeover' | 'safe'

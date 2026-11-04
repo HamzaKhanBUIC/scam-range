@@ -99,4 +99,18 @@ export const facts: Fact[] = [
     date: '2025',
     url: 'https://www.globalvillagespace.com/pakistans-whatsapp-hack-count-surpasses-1400-in-fia-report',
   },
+  {
+    id: 'au-fee-channels',
+    claim: 'AU links the Fall 2026 fee bill from its homepage to the Student Portal. The Admissions FAQ says to pay at Bank Al-Habib or through the Air University 1-Link ID printed on the challan.',
+    source: 'Air University website and Admissions FAQ',
+    date: '2026-11-04',
+    url: 'https://au.edu.pk',
+  },
+  {
+    id: 'hec-scam-alert',
+    claim: 'HEC warns that fake callers ask for money, personal information and verification codes, and says it does not phone people for these.',
+    source: 'HEC scam alert',
+    date: '2026-11-04',
+    url: 'https://www.hec.gov.pk',
+  },
 ]

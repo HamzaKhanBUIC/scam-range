@@ -1,9 +1,20 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { AudioLines, BellRing, Phone, PhoneOff, SendHorizontal, ShieldCheck, X } from 'lucide-react'
+import {
+  AudioLines,
+  BellRing,
+  FileText,
+  MessageCircle,
+  Phone,
+  PhoneOff,
+  SendHorizontal,
+  ShieldCheck,
+  X,
+} from 'lucide-react'
 import { useEffect, useRef, useState, type Dispatch } from 'react'
 import { getMission, getScript, type Action, type GameState } from '@/game/engine'
 import { cn } from '@/lib/utils'
 import { initials } from '@/lib/initials'
+import { dayInfo } from '@/components/shell/week'
 import { Avatar, PhoneFrame, StatusBar } from './PhoneFrame'
 
 const bubble = { type: 'spring' as const, bounce: 0, visualDuration: 0.2 }
@@ -64,7 +75,7 @@ export function YourPhone({
           <motion.div
             key="toast"
             role="status"
-            className="absolute inset-x-3 top-12 z-10 rounded-[18px] border-2 border-ink/15 bg-paper p-3.5 shadow-[0_12px_24px_-12px_rgba(18,26,51,0.45)]"
+            className="absolute inset-x-3 top-12 z-10 rounded-[18px] border-2 border-ink/15 bg-paper p-3.5 shadow-[0_12px_24px_-12px_rgba(0,0,0,0.4)]"
             initial={{ y: -24, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: -24, opacity: 0 }}
@@ -115,7 +126,9 @@ function LockScreen({ state, onAnswer }: { state: GameState; onAnswer: () => voi
   return (
     <div className="flex flex-1 flex-col items-center px-6 pt-10 pb-8 text-center">
       <p className="num font-display text-[64px] leading-none font-medium tracking-tight">11:42</p>
-      <p className="mt-2 text-[17px] text-ink-2">Wednesday, 4 November</p>
+      <p className="mt-2 text-[17px] text-ink-2">
+        {dayInfo(mission.day).name}, {dayInfo(mission.day).date} November
+      </p>
       <motion.div
         className="mt-10 w-full rounded-[20px] border-2 border-ink/10 bg-stage p-4 text-left"
         initial={{ y: -16, opacity: 0 }}
@@ -168,6 +181,8 @@ function Conversation({
   const node = state.nodeId ? getScript(state).nodes[state.nodeId] : undefined
   const canReply = state.phase === 'play' && !state.queued && !!node?.choices?.length
   const isCall = mission.channel === 'call'
+  const chat = mission.channel === 'gupshup'
+  const script = getScript(state)
   const scroller = useRef<HTMLDivElement>(null)
   const [draft, setDraft] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -193,6 +208,11 @@ function Conversation({
       <header className="flex items-center gap-3 border-b-2 border-ink/8 px-5 pb-3">
         <Avatar initials={mission.caller.initials} tone="ink" />
         <div className="min-w-0 flex-1">
+          {chat && (
+            <p className="flex items-center gap-1 text-[13px] font-semibold text-secure">
+              <MessageCircle className="size-3.5" strokeWidth={2.25} aria-hidden /> GupShup
+            </p>
+          )}
           <p className="truncate text-[17px] font-semibold">{mission.caller.name}</p>
           <p className="num truncate font-mono text-[13px] text-ink-2">
             {isCall
@@ -217,34 +237,60 @@ function Conversation({
 
       <div
         ref={scroller}
-        className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto px-4 py-4"
+        className={cn(
+          'flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto px-4 py-4',
+          chat && 'bg-stage',
+        )}
         aria-live="polite"
       >
-        {state.transcript.map((l) => (
-          <motion.div
-            key={l.id}
-            className={cn(
-              l.from === 'you' && 'bubble-out origin-bottom-right',
-              l.from === 'scammer' && 'bubble-in origin-bottom-left bg-stage text-ink',
-              l.from === 'system' &&
-                'self-center rounded-full bg-ink/6 px-3 py-1 text-[14px] font-semibold text-ink-2',
-            )}
-            initial={{ opacity: 0, scale: 0.93 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={bubble}
-          >
-            {l.from === 'scammer' && mission.channel === 'voice' && (
-              <span className="mb-1.5 flex items-center gap-2 text-[13px] font-semibold text-ink-2">
-                <AudioLines className="size-4" strokeWidth={2.25} aria-hidden /> Voice note,
-                captions on
-              </span>
-            )}
-            {l.text}
-          </motion.div>
-        ))}
+        {state.transcript.map((l) => {
+          const attachment = l.nodeId ? script.nodes[l.nodeId]?.attachment : undefined
+          return (
+            <motion.div
+              key={l.id}
+              className={cn(
+                l.from === 'you' && 'bubble-out origin-bottom-right',
+                l.from === 'scammer' &&
+                  cn('bubble-in origin-bottom-left text-ink', chat ? 'bg-paper' : 'bg-stage'),
+                l.from === 'system' &&
+                  'self-center rounded-full bg-ink/6 px-3 py-1 text-[14px] font-semibold text-ink-2',
+              )}
+              initial={{ opacity: 0, scale: 0.93 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={bubble}
+            >
+              {l.from === 'scammer' && mission.channel === 'voice' && (
+                <span className="mb-1.5 flex items-center gap-2 text-[13px] font-semibold text-ink-2">
+                  <AudioLines className="size-4" strokeWidth={2.25} aria-hidden /> Voice note,
+                  captions on
+                </span>
+              )}
+              {attachment && (
+                <span className="mb-2 flex items-center gap-3 rounded-[12px] border-2 border-line bg-stage p-2.5">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-scam text-white">
+                    <FileText className="size-5" strokeWidth={2.25} aria-hidden />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-[15px] leading-tight font-semibold break-words">
+                      {attachment.title}
+                    </span>
+                    <span className="block text-[13px] text-ink-2">PDF, 1 page</span>
+                    <span className="block text-[13px] leading-snug text-ink">
+                      {attachment.detail}
+                    </span>
+                  </span>
+                </span>
+              )}
+              {l.text}
+            </motion.div>
+          )
+        })}
         {typing && (
           <div
-            className="bubble-in flex w-fit items-center gap-1.5 bg-stage py-3.5"
+            className={cn(
+              'bubble-in flex w-fit items-center gap-1.5 py-3.5',
+              chat ? 'bg-paper' : 'bg-stage',
+            )}
             aria-label={`${mission.caller.name} is typing`}
           >
             {[0, 1, 2].map((i) => (
@@ -260,13 +306,13 @@ function Conversation({
       </div>
 
       {canReply && node?.choices && (
-        <div className="border-t-2 border-ink/8 px-3 pt-3 pb-4">
-          <div className="flex flex-col gap-2" role="group" aria-label="Your reply">
+        <div className="border-t-2 border-ink/8 px-3 pt-2.5 pb-3">
+          <div className="flex flex-col gap-1.5" role="group" aria-label="Your reply">
             {node.choices.map((c) => (
               <button
                 key={c.id}
                 type="button"
-                className="press min-h-11 rounded-[12px] border-2 border-you/25 bg-paper px-4 py-2 text-left text-[16px] font-semibold text-you hover:border-you hover:bg-you/5"
+                className="press min-h-11 rounded-[12px] border-2 border-you/25 bg-paper px-4 py-1.5 text-left text-[16px] font-semibold text-you hover:border-you hover:bg-you/5"
                 onPointerEnter={() => onPreview(c.pull)}
                 onPointerLeave={() => onPreview(null)}
                 onFocus={() => onPreview(c.pull)}
@@ -349,4 +395,3 @@ function useCallClock(running: boolean) {
 
 const fmt = (s: number) =>
   `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`
-

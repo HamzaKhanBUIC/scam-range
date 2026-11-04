@@ -11,6 +11,7 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet'
 import { cn } from '@/lib/utils'
+import { SplitMark } from './Wordmark'
 
 const STEPS: { label: string; phases: Phase[] }[] = [
   { label: 'Brief', phases: ['brief', 'lock'] },
@@ -21,20 +22,32 @@ const STEPS: { label: string; phases: Phase[] }[] = [
   { label: 'Pass', phases: ['pass'] },
 ]
 
-export function TopBar({ state, dispatch }: { state: GameState; dispatch: Dispatch<Action> }) {
+export function TopBar({
+  state,
+  dispatch,
+  onHome,
+}: {
+  state: GameState
+  dispatch: Dispatch<Action>
+  onHome?: () => void
+}) {
   const [qr, setQr] = useState(false)
   const [sources, setSources] = useState(false)
   const url = typeof window === 'undefined' ? '' : window.location.origin
   const local = /localhost|127\.0\.0\.1|\[::1\]/.test(url)
 
   return (
-    <header className="mx-auto flex w-full max-w-[1120px] flex-wrap items-center gap-x-6 gap-y-3 px-4 py-4 md:px-6">
+    <header className="mx-auto flex w-full max-w-[1120px] flex-wrap items-center gap-x-6 gap-y-3 px-4 py-2 md:px-6">
       <button
         type="button"
-        className="press font-display text-[22px] font-semibold tracking-tight text-ink"
-        onClick={() => dispatch({ type: 'RESET' })}
+        className="press flex min-h-11 items-center gap-2.5 font-display text-[22px] font-semibold tracking-tight text-ink"
+        onClick={() => {
+          onHome?.()
+          dispatch({ type: 'RESET' })
+        }}
         aria-label="Scam Range, back to the week"
       >
+        <SplitMark />
         Scam Range
       </button>
 
@@ -74,18 +87,25 @@ export function TopBar({ state, dispatch }: { state: GameState; dispatch: Dispat
       <div className="ml-auto flex gap-1">
         <button type="button" className="btn-quiet" onClick={() => setSources(true)}>
           <BookOpen className="size-5" strokeWidth={2.25} aria-hidden />{' '}
-          <span className="hidden sm:inline">Sources</span>
-          <span className="sr-only sm:hidden">Sources</span>
+          <span className="hidden min-[1400px]:inline">Sources</span>
+          <span className="sr-only min-[1400px]:hidden">Sources</span>
         </button>
         <button type="button" className="btn-quiet" onClick={() => setQr(true)}>
           <QrCode className="size-5" strokeWidth={2.25} aria-hidden />{' '}
-          <span className="hidden sm:inline">Play on your phone</span>
-          <span className="sr-only sm:hidden">Play on your phone</span>
+          <span className="hidden min-[1400px]:inline">Play on your phone</span>
+          <span className="sr-only min-[1400px]:hidden">Play on your phone</span>
         </button>
-        <button type="button" className="btn-quiet" onClick={() => dispatch({ type: 'RESET' })}>
+        <button
+          type="button"
+          className="btn-quiet"
+          onClick={() => {
+            onHome?.()
+            dispatch({ type: 'RESET' })
+          }}
+        >
           <RotateCcw className="size-5" strokeWidth={2.25} aria-hidden />{' '}
-          <span className="hidden sm:inline">Reset</span>
-          <span className="sr-only sm:hidden">Reset</span>
+          <span className="hidden min-[1400px]:inline">Reset</span>
+          <span className="sr-only min-[1400px]:hidden">Reset</span>
         </button>
       </div>
 

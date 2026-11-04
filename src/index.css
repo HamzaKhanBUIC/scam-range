@@ -146,10 +146,10 @@
 
   .phone {
     @apply relative flex flex-col rounded-[44px] p-[10px];
-    width: min(100%, 380px);
-    aspect-ratio: 9 / 18.5;
-    max-height: calc(100dvh - 180px);
-    min-height: 560px;
+    /* Height follows the viewport so two phones plus the headline fit a 720p projector. */
+    --ph: clamp(500px, calc(100dvh - 176px), 780px);
+    height: var(--ph);
+    width: min(100%, max(330px, calc(var(--ph) * 0.486)));
   }
   .phone-screen {
     @apply relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-[34px];
