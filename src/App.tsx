@@ -10,10 +10,30 @@ import { LiveMode } from '@/components/live/LiveMode'
 import { Stage } from '@/components/stage/Stage'
 import { initialState, reducer, stars } from '@/game/engine'
 import { saveBest } from '@/game/progress'
+import { useAutopilot } from '@/game/autopilot'
+import { DemoBar } from '@/components/demo/DemoBar'
 
 export default function App() {
   const [state, dispatch] = useReducer(reducer, 'hard', initialState)
   const [live, setLive] = useState(false)
+  const demo = useAutopilot(state, dispatch)
+  const { start: startDemo } = demo
+
+  useEffect(() => {
+    const run = () => {
+      setLive(false)
+      startDemo()
+    }
+    window.addEventListener('scamrange:demo', run)
+    let timer: number | undefined
+    if (new URLSearchParams(window.location.search).get('demo') === '1') {
+      timer = window.setTimeout(run, 1000)
+    }
+    return () => {
+      window.removeEventListener('scamrange:demo', run)
+      window.clearTimeout(timer)
+    }
+  }, [startDemo])
 
   useEffect(() => {
     if (state.phase === 'pass') saveBest(state.missionId, state.difficulty, stars(state).count)
@@ -51,6 +71,9 @@ export default function App() {
           Fictional simulation. Everyone and everything here is made up.
         </footer>
       </div>
+      {demo.running && (
+        <DemoBar caption={demo.caption} step={demo.step} total={demo.total} onStop={demo.stop} />
+      )}
       <Toaster />
     </MotionConfig>
   )

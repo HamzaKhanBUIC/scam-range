@@ -286,28 +286,28 @@ function Conversation({
           )
         })}
         {typing && (
-          <div
-            className={cn(
-              'bubble-in flex w-fit items-center gap-1.5 py-3.5',
-              chat ? 'bg-paper' : 'bg-stage',
-            )}
-            aria-label={`${mission.caller.name} is typing`}
+          <motion.p
+            className="text-[15px] text-ink-2"
+            role="status"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.2 }}
           >
-            {[0, 1, 2].map((i) => (
-              <motion.span
-                key={i}
-                className="size-2 rounded-full bg-ink-2"
-                animate={{ opacity: [0.3, 1, 0.3] }}
-                transition={{ duration: 1, repeat: Infinity, delay: i * 0.18 }}
-              />
-            ))}
-          </div>
+            {mission.caller.name} is typing…
+          </motion.p>
         )}
       </div>
 
       {canReply && node?.choices && (
         <div className="border-t-2 border-ink/8 px-3 pt-2.5 pb-3">
-          <div className="flex flex-col gap-1.5" role="group" aria-label="Your reply">
+          <div
+            className={cn(
+              'grid grid-cols-1 gap-1.5',
+              node.choices.length === 3 && 'md:grid-cols-2 [&>*:first-child]:md:col-span-2',
+            )}
+            role="group"
+            aria-label="Your reply"
+          >
             {node.choices.map((c) => (
               <button
                 key={c.id}

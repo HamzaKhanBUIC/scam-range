@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/sheet'
 import { controlLabel } from '@/game/control'
 import { Divider } from './Divider'
+import { useStage3d } from './useStage3d'
 import { ScammerPhone } from './ScammerPhone'
 
 const TAKEOVER_STEPS = [0, 250, 500, 900, 1300] // ms: status bar breaks, avatar flies, dark sweeps, chats open, message sent
@@ -25,6 +26,10 @@ export function Stage({ state, dispatch }: { state: GameState; dispatch: Dispatc
   const [peek, setPeek] = useState(false)
   const takeoverStep = useTakeover(state.phase === 'outcome' && state.outcome === 'takeover')
   const replay = useReplay(state, dispatch)
+  const d3 = useStage3d({
+    takeover: state.phase === 'outcome' && state.outcome === 'takeover' && takeoverStep >= 2,
+    replayWon: state.phase === 'replay' && state.replayWon === true,
+  })
 
   const takeover = state.phase === 'outcome' && state.outcome === 'takeover'
   const safe = state.phase === 'outcome' && state.outcome === 'safe'
@@ -147,8 +152,15 @@ export function Stage({ state, dispatch }: { state: GameState; dispatch: Dispatc
             </div>
           </div>
 
-          <div className="grid grid-cols-1 justify-items-center gap-6 md:grid-cols-[1fr_auto_1fr] md:items-stretch">
-            <div className="w-full md:justify-self-end" style={{ maxWidth: 380 }}>
+          <div
+            className="grid grid-cols-1 justify-items-center gap-6 md:grid-cols-[1fr_auto_1fr] md:items-stretch"
+            style={{ perspective: d3.on3d ? 1600 : undefined }}
+            {...d3.handlers}
+          >
+            <motion.div
+              className="w-full md:justify-self-end [&_.phone]:md:shadow-[3px_0_0_0_#aeb6c6,0_24px_48px_-24px_rgba(0,0,0,0.3)]"
+              style={{ maxWidth: 380, ...d3.youStyle }}
+            >
               <YourPhone
                 state={state}
                 dispatch={dispatch}
@@ -156,7 +168,7 @@ export function Stage({ state, dispatch }: { state: GameState; dispatch: Dispatc
                 takeoverStep={takeoverStep}
                 onPreview={setPreview}
               />
-            </div>
+            </motion.div>
             <div className="hidden flex-col items-center gap-2 py-8 md:flex">
               <span className="rounded-full border-2 border-you bg-paper px-2.5 py-0.5 text-[14px] font-semibold text-you">
                 You
@@ -166,14 +178,19 @@ export function Stage({ state, dispatch }: { state: GameState; dispatch: Dispatc
                 Scammer
               </span>
             </div>
-            <div className="hidden w-full md:block md:justify-self-start" style={{ maxWidth: 380 }}>
+            <motion.div
+              className="hidden w-full md:block md:justify-self-start [&_.phone]:md:shadow-[-3px_0_0_0_#000,0_24px_48px_-24px_rgba(0,0,0,0.3)]"
+              style={{ maxWidth: 380, ...d3.scamStyle }}
+              animate={{ scale: d3.takeScale }}
+              transition={{ type: 'tween', ease: [0.2, 0, 0, 1], duration: 0.4 }}
+            >
               <ScammerPhone
                 state={state}
                 typing={typing}
                 takeoverStep={takeoverStep}
                 replay={replay}
               />
-            </div>
+            </motion.div>
           </div>
 
           <button type="button" className="btn-line w-full md:hidden" onClick={() => setPeek(true)}>

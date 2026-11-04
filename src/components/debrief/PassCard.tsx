@@ -1,3 +1,4 @@
+import { motion, useMotionValue, useReducedMotion, useSpring } from 'motion/react'
 import { useRef, useState, type CSSProperties, type Dispatch } from 'react'
 import { domToPng } from 'modern-screenshot'
 import { QRCodeSVG } from 'qrcode.react'
@@ -19,12 +20,20 @@ export function PassCard({ state, dispatch }: { state: GameState; dispatch: Disp
   const s = stars(state)
   const card = useRef<HTMLDivElement>(null)
   const [error, setError] = useState('')
+  const reduce = !!useReducedMotion()
+  const rx = useSpring(useMotionValue(0), { stiffness: 140, damping: 20 })
+  const ry = useSpring(useMotionValue(0), { stiffness: 140, damping: 20 })
+  const canTilt =
+    !reduce && typeof window !== 'undefined' && window.matchMedia('(hover: hover) and (pointer: fine)').matches
   const origin = typeof window === 'undefined' ? '' : window.location.origin
   const when = dayInfo(mission.day)
 
   async function save() {
     if (!card.current) return
     setError('')
+    rx.jump(0)
+    ry.jump(0)
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
     try {
       const url = await domToPng(card.current, { scale: 2, backgroundColor: '#eef1f6' })
       const a = document.createElement('a')
@@ -50,8 +59,25 @@ export function PassCard({ state, dispatch }: { state: GameState; dispatch: Disp
       </h1>
 
       <div className="mt-8 grid grid-cols-1 items-start gap-8 md:grid-cols-[auto_1fr]">
-        <div className="overflow-x-auto">
-          <div ref={card} className="w-[340px] bg-stage p-3">
+        <div
+          className="overflow-x-auto"
+          style={{ perspective: 1000 }}
+          onPointerMove={(e) => {
+            if (!canTilt) return
+            const r = e.currentTarget.getBoundingClientRect()
+            ry.set(((e.clientX - r.left) / r.width - 0.5) * 16)
+            rx.set(-((e.clientY - r.top) / r.height - 0.5) * 16)
+          }}
+          onPointerLeave={() => {
+            rx.set(0)
+            ry.set(0)
+          }}
+        >
+          <motion.div
+            ref={card}
+            className="w-[340px] bg-stage p-3"
+            style={canTilt ? { rotateX: rx, rotateY: ry } : undefined}
+          >
             <div className="flex flex-col">
               <div className="rounded-t-[24px] border-2 border-b-0 border-ink bg-ink px-5 pt-5 pb-4 text-white">
                 <div className="flex items-center gap-2 text-[15px] font-semibold text-white/85">
@@ -119,7 +145,7 @@ export function PassCard({ state, dispatch }: { state: GameState; dispatch: Disp
                 </div>
               </div>
             </div>
-          </div>
+          </motion.div>
         </div>
 
         <div>

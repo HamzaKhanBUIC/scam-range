@@ -1,4 +1,14 @@
-import { BookOpen, QrCode, RotateCcw } from 'lucide-react'
+import {
+  BookOpen,
+  CircleHelp,
+  Eye,
+  Hand,
+  MessageSquareReply,
+  PhoneCall,
+  QrCode,
+  RotateCcw,
+  ShieldCheck,
+} from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
 import { useState, type Dispatch } from 'react'
 import { PHASES, type Action, type GameState, type Phase } from '@/game/engine'
@@ -22,6 +32,22 @@ const STEPS: { label: string; phases: Phase[] }[] = [
   { label: 'Pass', phases: ['pass'] },
 ]
 
+const GUIDE = [
+  { Icon: PhoneCall, title: 'Answer the call', body: 'A scammer contacts you. Pick up and stay calm.' },
+  {
+    Icon: MessageSquareReply,
+    title: 'Reply with a chip or type',
+    body: 'The yellow dot on the bar shows how big a choice is, not which way it pulls.',
+  },
+  { Icon: Eye, title: "Watch the scammer's x-ray phone", body: 'See what they plan while you talk.' },
+  { Icon: Hand, title: 'Find the tricks in the debrief', body: 'Tap the lines where they pressured or fooled you.' },
+  {
+    Icon: ShieldCheck,
+    title: 'Switch on protections and replay',
+    body: 'Turn on protections, replay the same attack, then save your pass.',
+  },
+]
+
 export function TopBar({
   state,
   dispatch,
@@ -33,6 +59,7 @@ export function TopBar({
 }) {
   const [qr, setQr] = useState(false)
   const [sources, setSources] = useState(false)
+  const [guide, setGuide] = useState(false)
   const url = typeof window === 'undefined' ? '' : window.location.origin
   const local = /localhost|127\.0\.0\.1|\[::1\]/.test(url)
 
@@ -85,6 +112,11 @@ export function TopBar({
       </nav>
 
       <div className="ml-auto flex gap-1">
+        <button type="button" className="btn-quiet" onClick={() => setGuide(true)}>
+          <CircleHelp className="size-5" strokeWidth={2.25} aria-hidden />{' '}
+          <span className="hidden min-[1400px]:inline">How to play</span>
+          <span className="sr-only min-[1400px]:hidden">How to play</span>
+        </button>
         <button type="button" className="btn-quiet" onClick={() => setSources(true)}>
           <BookOpen className="size-5" strokeWidth={2.25} aria-hidden />{' '}
           <span className="hidden min-[1400px]:inline">Sources</span>
@@ -108,6 +140,43 @@ export function TopBar({
           <span className="sr-only min-[1400px]:hidden">Reset</span>
         </button>
       </div>
+
+      <Sheet open={guide} onOpenChange={setGuide}>
+        <SheetContent side="right" className="w-full overflow-y-auto bg-paper p-6 sm:max-w-md">
+          <SheetHeader className="p-0">
+            <SheetTitle className="font-display text-[26px]">How to play</SheetTitle>
+            <SheetDescription className="text-[16px] text-ink-2">
+              Five steps, about three minutes.
+            </SheetDescription>
+          </SheetHeader>
+          <ol className="mt-4 divide-y-2 divide-ink/8">
+            {GUIDE.map(({ Icon, title, body }, i) => (
+              <li key={title} className="flex items-start gap-3 py-3">
+                <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-ink text-white">
+                  <Icon className="size-5" strokeWidth={2.25} aria-hidden />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[17px] leading-tight font-semibold">
+                    <span className="num mr-1.5 font-mono text-ink-2">{i + 1}</span>
+                    {title}
+                  </p>
+                  <p className="mt-1 text-[15px] leading-snug text-ink-2">{body}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-4 space-y-2 rounded-[14px] border-2 border-ink px-4 py-3 text-[15px] leading-snug">
+            <p>
+              <span className="font-semibold">Fresher</span> = obvious scams,{' '}
+              <span className="font-semibold">Senior</span> = hard to spot (NIST Phish Scale).
+            </p>
+            <p>
+              <span className="font-semibold">Live scammer (AI):</span> an AI scammer adapts to
+              what you type. If the AI is offline a scripted scammer takes over.
+            </p>
+          </div>
+        </SheetContent>
+      </Sheet>
 
       <Sheet open={qr} onOpenChange={setQr}>
         <SheetContent side="right" className="w-full bg-paper p-6 sm:max-w-md">

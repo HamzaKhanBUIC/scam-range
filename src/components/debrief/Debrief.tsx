@@ -1,5 +1,5 @@
 import { useMemo, useState, type Dispatch } from 'react'
-import { motion } from 'motion/react'
+import { motion, useReducedMotion } from 'motion/react'
 import { Check, ExternalLink } from 'lucide-react'
 import { citable, getMission, getScript, type Action, type GameState } from '@/game/engine'
 import { TACTICS, TACTIC_ORDER } from '@/game/tactics'
@@ -8,6 +8,7 @@ import { facts } from '@/data/facts'
 import type { Tactic } from '@/game/types'
 
 export function Debrief({ state, dispatch }: { state: GameState; dispatch: Dispatch<Action> }) {
+  const reduce = !!useReducedMotion()
   const mission = getMission(state.missionId)
   const lines = citable(state)
   const [selected, setSelected] = useState<string | null>(null)
@@ -85,10 +86,10 @@ export function Debrief({ state, dispatch }: { state: GameState; dispatch: Dispa
                   {cited && (
                     <>
                       <motion.span
-                        initial={{ scale: 1.15, opacity: 0 }}
-                        animate={{ scale: 1, opacity: 1 }}
-                        transition={{ type: 'tween', ease: 'easeOut', duration: 0.12 }}
-                        style={{ rotate: -4 }}
+                        initial={reduce ? { opacity: 0 } : { scale: 1.15, opacity: 0, rotateX: 25 }}
+                        animate={{ scale: 1, opacity: 1, rotateX: 0 }}
+                        transition={{ type: 'tween', ease: 'easeOut', duration: 0.16 }}
+                        style={{ rotate: -4, transformPerspective: 600 }}
                         className="pointer-events-none absolute -top-3.5 right-3 inline-flex items-center gap-1.5 rounded-[6px] border-[3px] border-ink bg-paper px-2.5 py-1 font-display text-[15px] leading-none font-semibold text-ink"
                       >
                         <Check size={16} strokeWidth={3} aria-hidden="true" />

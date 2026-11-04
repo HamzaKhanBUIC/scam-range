@@ -166,3 +166,14 @@
     font-variant-numeric: tabular-nums;
   }
 }
+
+/* Mission chips lift toward you inside the planner's perspective. */
+.lift {
+  transition: transform 0.18s cubic-bezier(0.2, 0, 0, 1);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .lift:hover,
+  .lift:focus-within {
+    transform: translateZ(24px) rotateX(6deg);
+  }
+}
