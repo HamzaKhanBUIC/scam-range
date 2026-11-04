@@ -40,18 +40,39 @@ export interface GroqMessage {
 }
 
 /**
- * Calls Groq chat completions. Returns the message content, or null on a missing key,
- * a non-200 (including 429 and 5xx), a timeout, or a malformed response. Never logs the key.
+ * Calls Groq chat completions. Tries GROQ_API_KEY, then GROQ_API_KEY_2 (a key from a second Groq
+ * account, so it has its own rate limit) if the first is rate-limited, failing or slow.
+ * Returns the message content, or null when every key fails. All attempts share one 5 s budget
+ * so the client's 6 s fallback still wins. Never logs a key.
  */
 export async function callGroq(
   messages: GroqMessage[],
   opts: { maxTokens: number; temperature: number; json?: boolean },
 ): Promise<string | null> {
-  const key = process.env.GROQ_API_KEY
-  if (!key) return null
+  const keys = [process.env.GROQ_API_KEY, process.env.GROQ_API_KEY_2].filter(
+    (k): k is string => !!k,
+  )
+  const deadline = Date.now() + SERVER_TIMEOUT_MS
+  for (const [i, key] of keys.entries()) {
+    const left = deadline - Date.now()
+    if (left < 500) break
+    // With a backup key waiting, give the first attempt at most 3 s.
+    const budget = i === 0 && keys.length > 1 ? Math.min(3000, left) : left
+    const out = await callGroqOnce(key, messages, opts, budget)
+    if (out) return out
+  }
+  return null
+}
+
+async function callGroqOnce(
+  key: string,
+  messages: GroqMessage[],
+  opts: { maxTokens: number; temperature: number; json?: boolean },
+  timeoutMs: number,
+): Promise<string | null> {
   const model = process.env.GROQ_MODEL || DEFAULT_MODEL
   const ctrl = new AbortController()
-  const timer = setTimeout(() => ctrl.abort(), SERVER_TIMEOUT_MS)
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs)
   try {
     const res = await fetch(GROQ_URL, {
       method: 'POST',

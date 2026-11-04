@@ -225,19 +225,17 @@ function Picker({ onPick, onExit }: { onPick: (p: Persona) => void; onExit: () =
   )
 }
 
-function Typing() {
-  const reduce = useReducedMotion()
+function Typing({ name }: { name: string }) {
   return (
-    <div className="bubble-in flex items-center gap-1.5 bg-stage" role="status" aria-label="Typing">
-      {[0, 1, 2].map((i) => (
-        <motion.span
-          key={i}
-          className="block size-2 rounded-full bg-ink-2"
-          animate={reduce ? { opacity: 0.7 } : { opacity: [0.3, 1, 0.3] }}
-          transition={{ duration: 1, repeat: Infinity, delay: i * 0.18 }}
-        />
-      ))}
-    </div>
+    <motion.p
+      className="text-[15px] text-ink-2"
+      role="status"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.2 }}
+    >
+      {name} is typing…
+    </motion.p>
   )
 }
 
@@ -282,32 +280,36 @@ function Chat({
     onSend(t)
   }
 
+  const status = live === null ? 'Connecting' : live ? 'Live AI' : 'Scripted scammer'
+  const shown = Math.min(scammerCount, GOAL)
+
   return (
-    <div className="mx-auto grid w-full max-w-md grid-cols-1 justify-items-center gap-3 px-3 py-4">
+    <div className="mx-auto grid w-full max-w-[1120px] grid-cols-1 justify-items-center gap-4 px-4 py-4 md:grid-cols-[auto_auto_minmax(0,1fr)] md:items-stretch md:justify-items-stretch md:gap-8 md:px-6">
+      <div className="grid w-full grid-cols-1 gap-1.5 md:hidden">
+        <p className="num text-[17px] font-semibold text-ink">
+          Message {shown} of {GOAL}
+        </p>
+        <Divider control={control} preview={null} orientation="horizontal" />
+        <div className="flex justify-between text-[13px] font-semibold">
+          <span className="text-you">You</span>
+          <span className="text-scam">Scammer</span>
+        </div>
+      </div>
+
       <PhoneFrame tone="day" label={`Chat with ${persona.name}`}>
         <StatusBar tone="day" />
         <div className="flex items-center gap-3 border-b border-line px-4 pb-3">
           <Avatar initials={persona.name.slice(0, 2).toUpperCase()} tone="scam" />
           <div className="grid min-w-0 grid-cols-1">
-            <span className="truncate text-[17px] font-semibold">{persona.claimedIdentity}</span>
-            <span className="text-[15px] text-ink-2">
-              {live === null ? 'Connecting' : live ? 'Live AI' : 'Scripted scammer'}
-              {' · '}
-              <span className="num">
-                {Math.min(scammerCount, GOAL)}/{GOAL}
-              </span>{' '}
-              messages
-            </span>
+            <span className="text-[17px] leading-tight font-semibold">{persona.name}</span>
+            <span className="text-[15px] text-ink-2">{status}</span>
           </div>
-        </div>
-        <div className="px-4 py-3">
-          <Divider control={control} preview={null} orientation="horizontal" />
         </div>
         <div
           role="log"
           aria-live="polite"
           aria-label="Conversation"
-          className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-4 pb-2"
+          className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-4 py-3"
         >
           {history.map((t, i) => (
             <motion.div
@@ -320,10 +322,10 @@ function Chat({
               {t.text}
             </motion.div>
           ))}
-          {typing && <Typing />}
+          {typing && <Typing name={persona.name} />}
           <div ref={endRef} />
         </div>
-        <div className="grid grid-cols-1 gap-2 border-t border-line bg-paper px-3 pt-2 pb-3">
+        <div className="grid grid-cols-1 gap-1.5 border-t border-line bg-paper px-3 pt-2 pb-3">
           <div className="flex flex-wrap gap-2">
             {CHIPS.map((c) => (
               <button
@@ -345,7 +347,7 @@ function Chat({
               submit(value)
             }}
           >
-            <label htmlFor={inputId} className="text-[15px] font-semibold">
+            <label htmlFor={inputId} className="sr-only">
               Your reply
             </label>
             <div className="flex gap-2">
@@ -356,11 +358,12 @@ function Chat({
                   setValue(e.target.value)
                   if (error) setError('')
                 }}
+                placeholder="Type your own reply"
                 maxLength={MAX_CHARS + 50}
                 autoComplete="off"
                 aria-invalid={error ? true : undefined}
                 aria-describedby={error ? errId : undefined}
-                className="min-h-11 min-w-0 flex-1 rounded-[12px] border-2 border-line bg-white px-3 text-[17px] text-ink"
+                className="min-h-11 min-w-0 flex-1 rounded-[12px] border-2 border-line bg-white px-3 text-[17px] text-ink placeholder:text-ink-2"
               />
               <button type="submit" className="btn-you" aria-disabled={typing}>
                 Send
@@ -379,9 +382,38 @@ function Chat({
           </form>
         </div>
       </PhoneFrame>
-      <button type="button" className="btn-quiet" onClick={onQuit}>
-        Pick another scammer
-      </button>
+
+      <div className="hidden flex-col items-center gap-2 py-8 md:flex">
+        <span className="rounded-full border-2 border-you bg-paper px-2.5 py-0.5 text-[14px] font-semibold text-you">
+          You
+        </span>
+        <Divider control={control} preview={null} orientation="vertical" />
+        <span className="rounded-full border-2 border-scam bg-night px-2.5 py-0.5 text-[14px] font-semibold text-night-ink">
+          Scammer
+        </span>
+      </div>
+
+      <div className="grid w-full max-w-md grid-cols-1 content-start gap-5 md:max-w-none md:pt-8">
+        <div className="grid grid-cols-1 gap-1">
+          <p className="text-[15px] text-ink-2">You are talking to</p>
+          <h2 className="font-display text-[clamp(24px,4vh,36px)] leading-[1.1] font-semibold tracking-tight text-ink">
+            {persona.claimedIdentity}
+          </h2>
+          <p className="text-[15px] text-ink-2">Really a scammer. They want {persona.goal}.</p>
+        </div>
+        <p className="text-[17px] text-ink">
+          Survive <span className="num font-semibold">{GOAL}</span> messages without giving a code,
+          money or personal info.
+        </p>
+        <p className="num hidden text-[28px] leading-none font-semibold text-ink md:block">
+          Message {shown} of {GOAL}
+        </p>
+        <div>
+          <button type="button" className="btn-line" onClick={onQuit}>
+            Pick another scammer
+          </button>
+        </div>
+      </div>
     </div>
   )
 }
