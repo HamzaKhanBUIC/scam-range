@@ -233,7 +233,7 @@ export const monExam: Mission = {
           speaker: 'scammer',
           text: 'Assalam-o-Alaikum Ayesha. This is the Examination office, your mid-term admit card has an attendance flag.',
           tactics: ['authority'],
-          xray: 'Target: Ayesha R. · BS Cyber Security. Caller ID set to "AU Examination".',
+          xray: 'Target: Ayesha R., BS Cyber Security. Caller ID set to "AU Examination".',
           choices: [
             {
               id: 'h1-a',
@@ -294,7 +294,7 @@ export const monExam: Mission = {
           text: "I've sent a verification code to clear the flag. Please read it to me.",
           tactics: ['code-ask', 'authority'],
           retype: { draft: 'Read me the code so I can take over your account.' },
-          xray: 'Student account · recovery requested. Waiting for code…',
+          xray: 'Student account recovery requested. Waiting for code…',
           notification: {
             app: 'Student account',
             text: "Your verification code is 849 201. Don't share it with anyone.",

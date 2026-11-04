@@ -247,7 +247,7 @@ export const wedFao: Mission = {
           text: "I've triggered the wallet code. Please read it to me so the grant can land.",
           tactics: ['code-ask', 'reward'],
           retype: { draft: 'Read me the code so I can empty your wallet.' },
-          xray: 'EasyCash wallet · recovery requested. Waiting for code…',
+          xray: 'EasyCash wallet recovery requested. Waiting for code…',
           notification: {
             app: 'EasyCash',
             text: 'Your EasyCash code is 517 330. Never share it with anyone.',
