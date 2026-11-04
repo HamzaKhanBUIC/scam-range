@@ -1,4 +1,4 @@
-import { callGroq, fallback, json, mask, readBody, type GroqMessage } from './_shared'
+import { callGroq, fallback, json, mask, readBody, type GroqMessage } from './_shared.js'
 
 const BASE = `You play a scammer inside "Scam Range", a fictional anti-scam TRAINING SIMULATION for university students in Pakistan. Everyone, every office and every number is made up.
 Rules you must always follow:

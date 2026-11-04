@@ -1,4 +1,4 @@
-import { TACTICS, callGroq, fallback, json, mask, readBody, type TacticId } from './_shared'
+import { TACTICS, callGroq, fallback, json, mask, readBody, type TacticId } from './_shared.js'
 
 const SYSTEM = `You are an anti-scam coach in a fictional training simulation. You receive numbered scammer lines. Tag each line with the manipulation tactics it uses, choosing only from: ${TACTICS.join(', ')}.
 Also give "score" (0-100): how persuasive the scammer was overall.
