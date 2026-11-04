@@ -2,7 +2,14 @@ import { motion, useReducedMotion } from 'motion/react'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { Avatar, PhoneFrame, StatusBar } from '@/components/phone/PhoneFrame'
 import { Divider } from '@/components/stage/Divider'
-import { PERSONAS } from '@/data/personas'
+import {
+  CUSTOM_ID,
+  makeCustomPersona,
+  PERSONAS,
+  SCENARIO_MAX,
+  SCENARIO_MIN,
+  SCENARIO_SUGGESTIONS,
+} from '@/data/personas'
 import { classify, mask } from '@/game/intent'
 import { TACTICS } from '@/game/tactics'
 import type { AiFallbackReason, ChatTurn, Intent, Persona, Tactic } from '@/game/types'
@@ -63,6 +70,9 @@ export function LiveMode({ onExit }: { onExit: () => void }) {
   const [control, setControl] = useState(55)
   const [outcome, setOutcome] = useState<Outcome | null>(null)
   const [tags, setTags] = useState<Tags>('loading')
+  const [scenario, setScenario] = useState('')
+  // Where each scammer line came from, by history index.
+  const [source, setSource] = useState<Record<number, 'ai' | 'scripted'>>({})
 
   const run = useRef(0) // bumps on every restart so stale async work is dropped
   const scammerCount = history.filter((t) => t.role === 'scammer').length
@@ -94,6 +104,9 @@ export function LiveMode({ onExit }: { onExit: () => void }) {
   const start = (p: Persona) => {
     run.current += 1
     const id = run.current
+    const topic = p.id === CUSTOM_ID ? p.claimedIdentity : undefined
+    setScenario(topic ?? '')
+    setSource({})
     setPersona(p)
     setHistory([])
     setLive(null)
@@ -102,12 +115,19 @@ export function LiveMode({ onExit }: { onExit: () => void }) {
     setOutcome(null)
     setPhase('chat')
     setTyping(true)
-    void sleep(700 + Math.random() * 600).then(() => {
-      if (id !== run.current) return
-      setHistory([{ role: 'scammer', text: p.opening }])
-      setTyping(false)
-      setControl(49)
-    })
+    // The AI writes the opening in character; the scripted one is only the fallback.
+    void Promise.all([askScammer(p.id, [], topic), sleep(700 + Math.random() * 600)]).then(
+      ([reply]) => {
+        if (id !== run.current) return
+        const isLive = !('fallback' in reply)
+        setLive(isLive)
+        setWhy('fallback' in reply ? (reply.reason ?? 'upstream_error') : null)
+        setSource({ 0: isLive ? 'ai' : 'scripted' })
+        setHistory([{ role: 'scammer', text: isLive ? reply.text : p.opening }])
+        setTyping(false)
+        setControl(49)
+      },
+    )
   }
 
   const send = async (raw: string) => {
@@ -150,7 +170,7 @@ export function LiveMode({ onExit }: { onExit: () => void }) {
     setTyping(true)
     const id = run.current
     const [reply] = await Promise.all([
-      askScammer(persona.id, next),
+      askScammer(persona.id, next, scenario || undefined),
       sleep(600 + Math.random() * 1900),
     ])
     if (id !== run.current) return
@@ -161,6 +181,7 @@ export function LiveMode({ onExit }: { onExit: () => void }) {
     setLive(isLive)
     setWhy('fallback' in reply ? (reply.reason ?? 'upstream_error') : null)
     setTyping(false)
+    setSource((m) => ({ ...m, [next.length]: isLive ? 'ai' : 'scripted' }))
     const after = [...next, { role: 'scammer' as const, text: line }]
     setHistory(after)
     setControl((c) => Math.max(8, c - 11))
@@ -200,6 +221,7 @@ export function LiveMode({ onExit }: { onExit: () => void }) {
       typing={typing}
       live={live}
       why={why}
+      source={source}
       control={control}
       scammerCount={scammerCount}
       onSend={send}
@@ -257,6 +279,93 @@ function AiStatusRow() {
   )
 }
 
+function CustomPicker({ onPick }: { onPick: (p: Persona) => void }) {
+  const [open, setOpen] = useState(false)
+  const [value, setValue] = useState('')
+  const [error, setError] = useState('')
+  const id = useId()
+  const errId = useId()
+
+  const go = (text: string) => {
+    const t = text.replace(/\s+/g, ' ').trim()
+    if (t.length < SCENARIO_MIN) {
+      return setError(`Describe the scam in at least ${SCENARIO_MIN} characters.`)
+    }
+    if (t.length > SCENARIO_MAX) return setError(`Keep it under ${SCENARIO_MAX} characters.`)
+    setError('')
+    onPick(makeCustomPersona(t))
+  }
+
+  if (!open) {
+    return (
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="press grid min-h-11 w-full grid-cols-1 gap-1 rounded-2xl border-2 border-dashed border-ink/80 bg-paper p-4 text-left hover:border-ink hover:bg-white"
+      >
+        <span className="text-[17px] font-semibold text-ink">Any scammer (type your own)</span>
+        <span className="text-[15px] text-ink-2">
+          Describe any scam and the live AI plays it. Scripted lines are used if the AI is offline.
+        </span>
+      </button>
+    )
+  }
+  return (
+    <form
+      noValidate
+      className="grid grid-cols-1 gap-3 rounded-2xl border-2 border-ink/80 bg-paper p-4"
+      onSubmit={(e) => {
+        e.preventDefault()
+        go(value)
+      }}
+    >
+      <label htmlFor={id} className="text-[17px] font-semibold text-ink">
+        Describe the scam
+      </label>
+      <input
+        id={id}
+        value={value}
+        autoFocus
+        maxLength={SCENARIO_MAX + 40}
+        autoComplete="off"
+        placeholder="A JazzCash agent says my wallet is blocked"
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? errId : undefined}
+        onChange={(e) => {
+          setValue(e.target.value)
+          if (error) setError('')
+        }}
+        className="min-h-11 min-w-0 rounded-[12px] border-2 border-line bg-white px-3 text-[17px] text-ink placeholder:text-ink-2"
+      />
+      {error && (
+        <p id={errId} role="alert" className="text-[15px] font-semibold text-[#c2271a]">
+          {error}
+        </p>
+      )}
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Suggestions">
+        {SCENARIO_SUGGESTIONS.map((c) => (
+          <button
+            key={c}
+            type="button"
+            className="btn-line min-h-11 px-3 text-[15px]"
+            onClick={() => go(c)}
+          >
+            {c}
+          </button>
+        ))}
+      </div>
+      <div className="flex flex-wrap gap-3">
+        <button type="submit" className="btn-you">
+          Start the chat
+        </button>
+        <button type="button" className="btn-quiet min-h-11" onClick={() => setOpen(false)}>
+          Cancel
+        </button>
+      </div>
+    </form>
+  )
+}
+
 function Picker({ onPick, onExit }: { onPick: (p: Persona) => void; onExit: () => void }) {
   return (
     <div className="mx-auto grid w-full max-w-3xl grid-cols-1 gap-6 px-4 py-8">
@@ -283,6 +392,9 @@ function Picker({ onPick, onExit }: { onPick: (p: Persona) => void; onExit: () =
             </button>
           </li>
         ))}
+        <li className="grid grid-cols-1 sm:col-span-2">
+          <CustomPicker onPick={onPick} />
+        </li>
       </ul>
       <p className="text-[15px] text-ink-2">
         Fictional simulation. Never type a real code, number or ID; anything that looks like one is
@@ -317,6 +429,7 @@ function Chat({
   typing,
   live,
   why,
+  source,
   control,
   scammerCount,
   onSend,
@@ -327,6 +440,7 @@ function Chat({
   typing: boolean
   live: boolean | null
   why: AiFallbackReason | null
+  source: Record<number, 'ai' | 'scripted'>
   control: number
   scammerCount: number
   onSend: (text: string) => void
@@ -394,9 +508,20 @@ function Chat({
               initial={reduce ? false : { opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.18 }}
-              className={t.role === 'scammer' ? 'bubble-in bg-stage text-ink' : 'bubble-out'}
+              className={
+                t.role === 'scammer'
+                  ? 'grid grid-cols-1 justify-items-start gap-0.5'
+                  : 'grid grid-cols-1 justify-items-end'
+              }
             >
-              {t.text}
+              <div className={t.role === 'scammer' ? 'bubble-in bg-stage text-ink' : 'bubble-out'}>
+                {t.text}
+              </div>
+              {t.role === 'scammer' && source[i] && (
+                <span className="px-1 text-[13px] text-ink-2">
+                  {source[i] === 'ai' ? 'AI' : 'Scripted'}
+                </span>
+              )}
             </motion.div>
           ))}
           {typing && <Typing name={persona.name} />}

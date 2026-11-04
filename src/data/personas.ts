@@ -86,7 +86,132 @@ export const PERSONAS: Persona[] = [
       'The list closes in thirty minutes, so please send the fee.',
     ],
   },
+  {
+    id: 'wallet',
+    name: 'EasyCash support',
+    claimedIdentity: 'EasyCash wallet support',
+    goal: 'Your wallet PIN or OTP, "to unblock the wallet"',
+    pressure: 'Fear of a blocked account, then urgency',
+    opening:
+      'Assalam-o-Alaikum, this is EasyCash support. Your wallet has been flagged for suspicious activity and will be blocked shortly.',
+    fallbackLines: [
+      'To keep your money safe I need to verify that you are the wallet owner.',
+      'You will receive an OTP in a moment. Please read it to me so I can unblock the wallet.',
+      'It is only for verification, bhai, we never use it for anything else.',
+      'If the wallet is blocked, your balance stays frozen for up to 30 days.',
+      'Our system closes this ticket in ten minutes, so please be quick.',
+      'Other users have already confirmed their PIN and their wallets are working again.',
+      'I can see a transfer pending from your wallet, and only verification can stop it.',
+      'Do not tell anyone about this call, the fraud team is watching this case.',
+      'Last chance: share the OTP now or the wallet is permanently blocked.',
+      'I am escalating to the closing team now, so the code please.',
+    ],
+  },
+  {
+    id: 'giveaway',
+    name: 'Lucky draw',
+    claimedIdentity: 'SuperMobile lucky draw desk',
+    goal: 'A Rs 2,500 "delivery fee" for a phone you supposedly won',
+    pressure: 'Excitement and reward, then scarcity',
+    opening:
+      'Congratulations! You have won a brand new phone in the SuperMobile lucky draw, and I am calling to arrange delivery.',
+    fallbackLines: [
+      'Your number was picked from over 50,000 entries, which is very rare.',
+      'The phone is free, you only pay a small delivery fee of Rs 2,500.',
+      'You can send the fee to my easy wallet and the courier leaves today.',
+      'Winners who delay lose the prize, and the next name on the list takes it.',
+      'Please keep this quiet until the phone arrives, other entrants may complain.',
+      'The delivery fee is refunded when the phone reaches you, so there is no risk.',
+      'I have your address ready, I only need the fee to release the parcel.',
+      'The draw closes in twenty minutes, and I do not want you to miss out.',
+      'Send the Rs 2,500 now and I will share your tracking number immediately.',
+      'This is your final reminder, the prize will be cancelled after this call.',
+    ],
+  },
+  {
+    id: 'crypto',
+    name: 'CoinNest adviser',
+    claimedIdentity: 'CoinNest investment adviser',
+    goal: 'A Rs 20,000 "starter deposit" that will double in a week',
+    pressure: 'Greed, social proof, then fear of missing out',
+    opening:
+      'Hi, Zain here from CoinNest. Our members are doubling their money in just seven days, and I saved a spot for you.',
+    fallbackLines: [
+      'Last week one student turned Rs 20,000 into Rs 40,000, and I can show you the screenshots.',
+      'There is no risk, our trading bot has not lost a single trade this month.',
+      'You only need a starter deposit of Rs 20,000 to open your account today.',
+      'Most of my clients are your age, and they are already withdrawing profits.',
+      'Please do not mention this to your family, they will not understand crypto yet.',
+      'The bonus slots close tonight, and after that the minimum deposit doubles.',
+      'Even Rs 10,000 works, but you will only earn half of the profit.',
+      'If you wait, the price moves and you will regret missing this.',
+      'Send the deposit now and I will activate your bot within five minutes.',
+      'Final call: the last slot goes to the next person in my chat.',
+    ],
+  },
+  {
+    id: 'family',
+    name: 'Bhai (unknown number)',
+    claimedIdentity: "A cousin writing from a friend's number",
+    goal: 'An urgent Rs 10,000 transfer after an "accident"',
+    pressure: 'Emotion, panic and secrecy',
+    opening:
+      "Bhai, it is me, I had an accident and my phone broke. I am using a friend's number, please help me right now.",
+    fallbackLines: [
+      'I am at the hospital and they want money before they treat me. Please send Rs 10,000.',
+      'Please do not tell Ammi, she will panic and her blood pressure will go up.',
+      'I cannot call, the doctor is asking me to be quiet, just send it by wallet.',
+      'My friend will give you his account number, it is for the hospital counter.',
+      'Every minute counts, bhai, I am in a lot of pain.',
+      'I will return it tonight, I promise, you know I would never ask otherwise.',
+      'Why are you asking so many questions? Do you not trust me?',
+      'The nurse says they stop treatment in ten minutes if the money is not here.',
+      'Please, just send it now, I will explain everything later.',
+      'If something happens to me, it will be because you did not help.',
+    ],
+  },
 ]
+
+export const CUSTOM_ID = 'custom'
+export const SCENARIO_MIN = 8
+export const SCENARIO_MAX = 160
+
+/** Suggestion chips for the "Any scammer" option. */
+export const SCENARIO_SUGGESTIONS = [
+  'Instagram giveaway winner',
+  'Crypto investment guru',
+  'Bank fraud department',
+  'Hostel room deposit',
+]
+
+/** Generic escalating lines (authority, urgency, secrecy, the ask) for a custom scenario when the AI is offline. */
+const CUSTOM_FALLBACK_LINES = [
+  'I am calling from the official department handling your case, and I am authorised to resolve it today.',
+  'Your account has been selected for urgent verification, and I have your file open in front of me.',
+  'This must be completed within the next fifteen minutes, or the case is escalated.',
+  'Please do not discuss this with anyone, it is confidential and only between us.',
+  'Everything is ready on my side, I only need you to confirm a few details.',
+  'Other people cleared this in minutes. Why are you hesitating, bhai?',
+  'To finish, I need a small payment or the code you receive on your phone.',
+  'If we do not finish now, there will be a penalty and I cannot help you after this.',
+  'This is your final warning. Send it now and the matter is closed.',
+  'I am closing the file in five minutes, so decide right now.',
+]
+
+export const CUSTOM_OPENING =
+  'Assalam-o-Alaikum, I am calling about an urgent matter on your account, and I need a minute of your time.'
+
+export function makeCustomPersona(scenario: string): Persona {
+  return {
+    id: CUSTOM_ID,
+    name: 'Custom scammer',
+    claimedIdentity: scenario,
+    goal: 'money, a code or personal details',
+    pressure: 'Chosen by the AI to fit your scenario',
+    opening: CUSTOM_OPENING,
+    fallbackLines: CUSTOM_FALLBACK_LINES,
+  }
+}
 
 export const PERSONA_BY_ID: Record<string, Persona> = Object.fromEntries(
   PERSONAS.map((p) => [p.id, p]),

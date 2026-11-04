@@ -46,9 +46,17 @@ function isRecord(v: unknown): v is Record<string, unknown> {
 }
 
 /** Asks the live scammer for its next line. Never throws; any failure returns `{ fallback: true }`. */
-export async function askScammer(personaId: string, history: ChatTurn[]): Promise<ScammerReply> {
+export async function askScammer(
+  personaId: string,
+  history: ChatTurn[],
+  scenario?: string,
+): Promise<ScammerReply> {
   const safe = history.slice(-20).map((t) => ({ role: t.role, text: mask(t.text).slice(0, 400) }))
-  const r = await post('/api/scammer', { personaId, history: safe })
+  const body =
+    personaId === 'custom'
+      ? { personaId, scenario: mask(scenario ?? '').slice(0, 160), history: safe }
+      : { personaId, history: safe }
+  const r = await post('/api/scammer', body)
   if (!r.ok) return fb(r.reason)
   const data = r.data
   if (isRecord(data) && data.fallback) return fb(asReason(data.reason))
