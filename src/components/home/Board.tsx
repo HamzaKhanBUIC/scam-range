@@ -6,6 +6,8 @@ import { cn } from '@/lib/utils'
 import { Rise } from './parts'
 
 const courier = PERSONAS.find((p) => p.name === 'Courier') ?? PERSONAS[0]
+/** The persona's opening, cut to its first clause so the bubble reads whole in a small tile. */
+const hook = courier.opening.split(/,\s/)[0].replace(/[.!]?$/, '.')
 
 /**
  * One close-up: a picture area that crops an enlarged piece of the game,
@@ -31,12 +33,12 @@ function Tile({
       i={i}
       as="li"
       className={cn(
-        'flex min-h-[300px] flex-col overflow-hidden rounded-[18px] md:min-h-0',
+        'flex min-h-[240px] flex-col overflow-hidden rounded-[18px] md:min-h-0',
         dark ? 'text-night-ink' : 'text-ink',
         className,
       )}
     >
-      <div data-ui className="relative min-h-[150px] flex-1 overflow-hidden" aria-hidden>
+      <div data-ui className="relative min-h-[150px] flex-1 overflow-hidden md:min-h-0" aria-hidden>
         {children}
       </div>
       <div className="shrink-0 px-5 pt-3 pb-5 md:px-6 md:pb-6">
@@ -80,11 +82,9 @@ export function Board() {
           name="Live AI scammer"
           line="Describe any scammer and an AI plays them, adapting to every reply."
         >
-          <div className="absolute top-5 right-5 left-5 flex flex-col gap-2 text-[15px] leading-snug md:left-[30%]">
-            <p className="line-clamp-2 rounded-[18px] rounded-bl-[6px] bg-paper px-4 py-2.5 text-ink">
-              {courier.opening}
-            </p>
-            <p className="self-end rounded-[18px] rounded-br-[6px] bg-you px-4 py-2.5 text-white">
+          <div className="absolute top-5 right-5 left-5 flex flex-col gap-2 text-[15px] leading-snug md:flex-row md:items-end md:left-[22%]">
+            <p className="rounded-[18px] rounded-bl-[6px] bg-paper px-4 py-2.5 text-ink">{hook}</p>
+            <p className="shrink-0 self-end rounded-[18px] rounded-br-[6px] bg-you px-4 py-2.5 text-white">
               Which order?
             </p>
           </div>
@@ -123,12 +123,12 @@ export function Board() {
           name="The code arrives"
           line="A made-up code, landing exactly where a real one would."
         >
-          <div className="absolute top-6 right-5 left-5 rounded-[18px] bg-stage p-5 text-ink md:right-auto md:w-[420px]">
+          <div className="absolute top-6 right-5 left-5 rounded-[18px] bg-stage p-5 text-ink @container">
             <p className="flex items-center gap-2 text-[15px] font-semibold text-ink-2">
               <BellRing className="size-5 text-you" strokeWidth={2.25} /> Student account
             </p>
             <p className="mt-2 text-[18px] leading-snug">Your verification code is</p>
-            <p className="num mt-1 text-[clamp(40px,12vw,56px)] leading-none font-semibold tracking-tight">
+            <p className="num mt-1 text-[min(56px,22cqw)] whitespace-nowrap leading-none font-semibold tracking-tight">
               849 201
             </p>
           </div>
@@ -183,9 +183,12 @@ export function Board() {
           name="A pass to keep"
           line="Three habits and the helpline, saved as an image for your phone."
         >
-          <div className="absolute top-5 right-6 left-6 flex gap-2 text-[15px] font-semibold">
+          <div className="absolute top-5 right-6 left-6 flex flex-col items-start gap-2 text-[15px] font-semibold md:flex-row md:flex-wrap">
             {['Never share a code', 'Turn on 2-step', 'Scammed? 1799'].map((t) => (
-              <span key={t} className="flex items-center gap-1.5 rounded-full bg-paper px-3 py-1.5">
+              <span
+                key={t}
+                className="flex items-center gap-1.5 rounded-full bg-paper px-3 py-1.5 whitespace-nowrap"
+              >
                 <Check className="size-4 text-secure" strokeWidth={3} /> {t}
               </span>
             ))}
