@@ -1,7 +1,8 @@
 // Shared helpers for the serverless functions. Underscore prefix: not deployed as a route.
 
 export const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions'
-export const DEFAULT_MODEL = 'llama-3.1-8b-instant'
+// Checked against Groq's /models on 4 Nov 2026 (llama-3.1-8b-instant was retired).
+export const DEFAULT_MODEL = 'openai/gpt-oss-20b'
 export const SERVER_TIMEOUT_MS = 5000
 
 export const TACTICS = [
@@ -70,26 +71,33 @@ async function callGroqOnce(
   opts: { maxTokens: number; temperature: number; json?: boolean },
   timeoutMs: number,
 ): Promise<string | null> {
-  const model = process.env.GROQ_MODEL || DEFAULT_MODEL
+  // A configured GROQ_MODEL wins, but if Groq says it doesn't exist we retry with the default.
+  const models = [...new Set([process.env.GROQ_MODEL?.trim(), DEFAULT_MODEL].filter((m): m is string => !!m))]
   const ctrl = new AbortController()
   const timer = setTimeout(() => ctrl.abort(), timeoutMs)
   try {
-    const res = await fetch(GROQ_URL, {
-      method: 'POST',
-      signal: ctrl.signal,
-      headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
-      body: JSON.stringify({
-        model,
-        messages,
-        max_completion_tokens: opts.maxTokens,
-        temperature: opts.temperature,
-        ...(opts.json ? { response_format: { type: 'json_object' } } : {}),
-      }),
-    })
-    if (!res.ok) return null
-    const data = (await res.json()) as { choices?: { message?: { content?: unknown } }[] }
-    const content = data.choices?.[0]?.message?.content
-    return typeof content === 'string' && content.trim() ? content.trim() : null
+    for (const model of models) {
+      const res = await fetch(GROQ_URL, {
+        method: 'POST',
+        signal: ctrl.signal,
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
+        body: JSON.stringify({
+          model,
+          messages,
+          max_completion_tokens: opts.maxTokens,
+          temperature: opts.temperature,
+          // gpt-oss models reason first; keep that short so the reply fits the cap and stays fast.
+          ...(model.startsWith('openai/gpt-oss') ? { reasoning_effort: 'low' } : {}),
+          ...(opts.json ? { response_format: { type: 'json_object' } } : {}),
+        }),
+      })
+      if (res.status === 404 || res.status === 400) continue // unknown or unsupported model: try the next
+      if (!res.ok) return null
+      const data = (await res.json()) as { choices?: { message?: { content?: unknown } }[] }
+      const content = data.choices?.[0]?.message?.content
+      return typeof content === 'string' && content.trim() ? content.trim() : null
+    }
+    return null
   } catch {
     return null
   } finally {
