@@ -35,3 +35,4 @@ dist-ssr
 
 # Offline build intermediates (offline/ScamRange.html IS committed)
 dist-offline
+.taste-skill/

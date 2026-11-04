@@ -40,7 +40,7 @@ export const wedFao: Mission = {
           retype: { draft: 'Send Rs 2,500 and I will keep your money.' },
           xray: 'Prize hooked. Asking for a small fee first.',
           choices: [
-            { id: 'e2-a', label: 'Pay the Rs 2,500', intent: 'pay', next: 'e3', pull: -15 },
+            { id: 'e2-a', label: 'Okay, how do I pay?', intent: 'pay', next: 'e3', pull: -15 },
             { id: 'e2-b', label: 'Why pay to win?', intent: 'question', next: 'e5', pull: 5 },
             {
               id: 'e2-c',
@@ -73,7 +73,7 @@ export const wedFao: Mission = {
         e3: {
           id: 'e3',
           speaker: 'scammer',
-          text: 'Fee received. Now I am sending a code, read it to me to get the laptop.',
+          text: 'Very good madam. First I am sending a code to your EasyCash, read it to me to get the laptop.',
           tactics: ['code-ask', 'reward'],
           xray: 'Triggering wallet recovery. Code sent to target.',
           notification: {
@@ -211,7 +211,7 @@ export const wedFao: Mission = {
           tactics: ['authority', 'urgency'],
           xray: 'Using the 15-day window as pressure. Fishing for her CNIC.',
           choices: [
-            { id: 'h2-a', label: 'It is on my card', intent: 'share_info', next: 'h3', pull: -15 },
+            { id: 'h2-a', label: 'Read out my CNIC', intent: 'share_info', next: 'h3', pull: -15 },
             { id: 'h2-b', label: 'Why on the phone?', intent: 'question', next: 'h3', pull: 5 },
             {
               id: 'h2-c',
@@ -299,9 +299,9 @@ export const wedFao: Mission = {
         h6: {
           id: 'h6',
           speaker: 'scammer',
-          text: "Please don't make this difficult. Keep this between us, I'm doing you a favour.",
-          tactics: ['secrecy', 'authority'],
-          xray: 'Last push. Asking for secrecy.',
+          text: 'Other students confirmed already. Keep this call to yourself or the grant goes to the next name.',
+          tactics: ['secrecy', 'fear'],
+          xray: 'Last push. Secrecy and a fake queue.',
           choices: [
             {
               id: 'h6-a',
@@ -362,7 +362,7 @@ export const wedFao: Mission = {
           type: 'tactics',
           label: 'Secrecy',
           nodeId: 'h6',
-          phrase: 'Keep this between us',
+          phrase: 'Keep this call to yourself',
         },
       ],
     },
@@ -371,9 +371,15 @@ export const wedFao: Mission = {
     headline: 'Wallet emptied',
     lockout: 'EasyCash: your wallet was opened on another device. Balance Rs 0.',
     scammerStatus: 'Wallet drained',
+    statusBar: 'Rs 0',
+    aftermath: 'Your wallet now answers to them.',
+    contactLabel: 'Your wallet contacts, messaged as you',
     contactName: 'Abbu',
     contactMessage: 'Abbu, my wallet is stuck. Please send Rs 15,000 to this number right now.',
+    counterLabel: 'Contacts messaged',
     contactsMessaged: 21,
+    safeStatus: 'Target hung up. Call ended.',
+    safeLine: 'No code. No wallet. Moving to the next target.',
   },
   defend: {
     protections: [
@@ -412,7 +418,7 @@ export const wedFao: Mission = {
         blockedBy: 'two-step-pin',
       },
       { speaker: 'scammer', text: 'Sending Rs 15,000 requests to your family now.' },
-      { speaker: 'system', text: 'Call ended.' },
+      { speaker: 'system', text: 'Wallet emptied. Abbu gets the message.' },
     ],
   },
   lessons: [

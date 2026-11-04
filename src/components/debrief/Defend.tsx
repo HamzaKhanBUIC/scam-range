@@ -37,7 +37,11 @@ export function Defend({ state, dispatch }: { state: GameState; dispatch: Dispat
           const fact = facts.find((f) => f.id === p.factId)
           const labelId = `prot-${p.id}`
           return (
-            <li key={p.id} className="rounded-[16px] border-2 border-ink bg-paper p-4">
+            <li
+              key={p.id}
+              data-protection={p.id}
+              className="rounded-[16px] border-2 border-ink bg-paper p-4"
+            >
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
                   <p id={labelId} className="text-[17px] font-semibold text-ink">

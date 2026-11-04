@@ -35,13 +35,10 @@ function plan(s: GameState): Plan | null {
       if (!s.protections.includes('two-step-pin')) {
         return { delay: 1000, action: { type: 'TOGGLE_PROTECTION', id: 'two-step-pin' } }
       }
-      if (!s.protections.includes('safe-word')) {
-        return { delay: 1000, action: { type: 'TOGGLE_PROTECTION', id: 'safe-word' } }
+      if (!s.protections.includes('call-back')) {
+        return { delay: 1000, action: { type: 'TOGGLE_PROTECTION', id: 'call-back' } }
       }
-      if (s.safeWord !== 'chai-42') {
-        return { delay: 1000, action: { type: 'SET_SAFE_WORD', value: 'chai-42' } }
-      }
-      return { delay: 1000, action: { type: 'START_REPLAY' } }
+      return { delay: 1400, action: { type: 'START_REPLAY' } }
     case 'replay':
       if (s.replayWon === null) return null
       return { delay: 2500, action: { type: 'ADVANCE', phase: 'pass' } }
@@ -69,15 +66,43 @@ function describe(s: GameState): { caption: string; step: number } {
     case 'debrief':
       return { caption: 'Debrief: match each line to the trick it used.', step: 4 }
     case 'defend':
-      return { caption: 'Defend: 2-step PIN and a family safe word.', step: 5 }
+      return { caption: 'Defend: turn on 2-step PIN, and hang up to call AU back.', step: 5 }
     case 'replay':
-      return { caption: 'Same scammer, same lines. This time they hit a wall.', step: 6 }
+      return { caption: 'Same scammer, same lines. This time Ayesha calls AU back.', step: 6 }
     case 'pass':
       return { caption: 'Her pass: never share a code. Scammed? Call NCCIA 1799.', step: 7 }
   }
 }
 
-export function useAutopilot(state: GameState, dispatch: Dispatch<Action>) {
+/** The element an action touches, so the demo can scroll it into view. */
+function targetOf(a: Action): string | null {
+  switch (a.type) {
+    case 'CITE':
+      return `[data-line="${a.lineId}"]`
+    case 'TOGGLE_PROTECTION':
+      return `[data-protection="${a.id}"]`
+    default:
+      return null
+  }
+}
+
+/** The demo runs on its own, so keep what it is doing on screen. */
+function follow(selector: string | null) {
+  if (!selector) return
+  const el = document.querySelector(selector)
+  if (!el) return
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  // Scroll this window only. scrollIntoView would also scroll a page that embeds the game.
+  const r = el.getBoundingClientRect()
+  const top = window.scrollY + r.top - Math.max(16, (window.innerHeight - r.height) / 2)
+  window.scrollTo({ top: Math.max(0, top), behavior: reduce ? 'auto' : 'smooth' })
+}
+
+export function useAutopilot(
+  state: GameState,
+  dispatch: Dispatch<Action>,
+  { loop = false }: { loop?: boolean } = {},
+) {
   const [running, setRunning] = useState(false)
   const leftBrief = useRef(false)
 
@@ -103,12 +128,21 @@ export function useAutopilot(state: GameState, dispatch: Dispatch<Action>) {
     }
     const p = plan(state)
     if (!p) return
+    // Bring the next target on screen before the action lands on it.
+    const lead = p.action ? targetOf(p.action) : null
+    const pre = lead ? window.setTimeout(() => follow(lead), Math.max(0, p.delay - 700)) : 0
     const id = window.setTimeout(() => {
-      if (p.stop) stop()
+      if (p.stop && loop) {
+        leftBrief.current = false
+        dispatch({ type: 'START', missionId: 'mon', difficulty: 'hard' })
+      } else if (p.stop) stop()
       else if (p.action) dispatch(p.action)
     }, p.delay)
-    return () => window.clearTimeout(id)
-  }, [running, state, dispatch, stop])
+    return () => {
+      window.clearTimeout(pre)
+      window.clearTimeout(id)
+    }
+  }, [running, state, dispatch, stop, loop])
 
   const { caption, step } = describe(state)
   return { running, caption, step, total: TOTAL, start, stop }

@@ -55,7 +55,7 @@ export const monExam: Mission = {
           retype: { draft: 'Pay Rs 5,000 or I will ruin your degree.' },
           xray: 'Fear tactic loaded. Waiting for payment.',
           choices: [
-            { id: 'e2-a', label: 'Pay the fine', intent: 'pay', next: 'e3', pull: -15 },
+            { id: 'e2-a', label: 'Okay, how do I pay?', intent: 'pay', next: 'e3', pull: -15 },
             {
               id: 'e2-b',
               label: 'Why a fine on the phone?',
@@ -76,7 +76,7 @@ export const monExam: Mission = {
         e3: {
           id: 'e3',
           speaker: 'scammer',
-          text: 'Fine received. Now I am sending a code on your phone, tell me the code quickly.',
+          text: 'Good. I am sending a code on your phone to confirm the fine, tell me the code quickly.',
           tactics: ['code-ask', 'urgency'],
           xray: 'Triggering account recovery. Code sent to target.',
           notification: {
@@ -202,6 +202,13 @@ export const monExam: Mission = {
           phrase: 'EXPELLED',
         },
         {
+          id: 'ce13',
+          type: 'language',
+          label: "Calls you Sir: they don't know who you are",
+          nodeId: 'e5',
+          phrase: 'Sir',
+        },
+        {
           id: 'ce10',
           type: 'tactics',
           label: 'Asks for a code',
@@ -262,7 +269,7 @@ export const monExam: Mission = {
         h2: {
           id: 'h2',
           speaker: 'scammer',
-          text: 'One course in your BS Cyber Security shows low attendance, and it clears with a quick check. Mid-terms start this week, so we should fix it today.',
+          text: 'One course in your BS Cyber Security shows low attendance, and it clears with a quick check. Mid-terms are on this week, so it has to be cleared today.',
           tactics: ['authority', 'urgency'],
           xray: 'Using real programme name and exam week as cover.',
           choices: [
@@ -322,7 +329,7 @@ export const monExam: Mission = {
         h5: {
           id: 'h5',
           speaker: 'scammer',
-          text: "It only confirms it's really you. Without it the flag stays and you can't sit Monday's paper.",
+          text: "It only confirms it's really you. Without it the flag stays and you can't sit tomorrow's paper.",
           tactics: ['code-ask', 'fear', 'urgency'],
           xray: 'Target hesitating. Pressing on exam stakes.',
           choices: [
@@ -395,7 +402,7 @@ export const monExam: Mission = {
           type: 'tactics',
           label: 'Stakes raised if you refuse',
           nodeId: 'h5',
-          phrase: "you can't sit Monday's paper",
+          phrase: "you can't sit tomorrow's paper",
         },
         {
           id: 'ch4',
@@ -411,10 +418,16 @@ export const monExam: Mission = {
     headline: 'Account taken over',
     lockout: "You've been signed out. Your student account was opened on another device.",
     scammerStatus: 'Account recovered',
+    statusBar: 'Signed out',
+    aftermath: "You can't read your own chats any more.",
+    contactLabel: 'Your chats, opened as you',
     contactName: 'Ammi',
     contactMessage:
       "Ammi, emergency. My bank app isn't working. Please send Rs 20,000 to this number right now.",
+    counterLabel: 'Contacts messaged',
     contactsMessaged: 14,
+    safeStatus: 'Target hung up. Call ended.',
+    safeLine: 'No code. No account. Moving to the next target.',
   },
   defend: {
     protections: [
@@ -446,11 +459,16 @@ export const monExam: Mission = {
     correct: ['two-step-pin', 'call-back'],
     replay: [
       { speaker: 'scammer', text: 'Ayesha, the code again please. It must be the new one.' },
+      {
+        speaker: 'system',
+        text: "You hang up and dial the number on AU's website. There is no flag on your card.",
+        blockedBy: 'call-back',
+      },
       { speaker: 'system', text: 'Code entered on new device.' },
       { speaker: 'system', text: '2-step PIN required. Access denied.', blockedBy: 'two-step-pin' },
       { speaker: 'scammer', text: 'Messaging Ammi from your account now.' },
       { speaker: 'contact', text: "What's our safe word?", blockedBy: 'safe-word' },
-      { speaker: 'system', text: 'Call ended.' },
+      { speaker: 'system', text: 'Ammi sends Rs 20,000 to the scammer.' },
     ],
   },
   lessons: [

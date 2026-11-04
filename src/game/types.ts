@@ -85,9 +85,20 @@ export interface TakeoverScript {
   lockout: string
   /** Scammer phone status, e.g. "Account recovered". */
   scammerStatus: string
+  /** Your phone status bar once it is lost, e.g. "Signed out" or "Rs 0". */
+  statusBar: string
+  /** Second line under the lockout, e.g. "You can't read your own chats any more." */
+  aftermath: string
+  /** Label above the contact on the scammer's phone, e.g. "Your chats, opened as you". */
+  contactLabel: string
   contactName: string
   contactMessage: string
+  /** Counter label on the scammer's phone, e.g. "Contacts messaged". */
+  counterLabel: string
   contactsMessaged: number
+  /** The scammer's phone when you get away. */
+  safeStatus: string
+  safeLine: string
 }
 
 export interface Protection {

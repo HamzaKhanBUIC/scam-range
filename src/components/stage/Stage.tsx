@@ -37,7 +37,12 @@ export function Stage({ state, dispatch }: { state: GameState; dispatch: Dispatc
   let headline = controlLabel(state.control)
   let tone = state.control < 40 ? 'text-scam' : 'text-ink'
   if (state.phase === 'lock')
-    headline = mission.channel === 'call' ? 'Your phone is ringing' : 'A voice note just arrived'
+    headline =
+      mission.channel === 'call'
+        ? 'Your phone is ringing'
+        : mission.channel === 'voice'
+          ? 'A voice note just arrived'
+          : 'A new message just arrived'
   if (takeover) [headline, tone] = [mission.takeover.headline, 'text-scam']
   if (safe) [headline, tone] = ['You kept control', 'text-you']
   if (state.phase === 'replay')

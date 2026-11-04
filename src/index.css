@@ -167,6 +167,25 @@
   }
 }
 
+/* Home page frame: one pair of outer margins for every section. */
+:root {
+  --gutter: clamp(16px, 3vw, 40px);
+}
+.gutter {
+  padding-inline: var(--gutter);
+}
+.hero {
+  --seam: 42%;
+  --hs: clamp(32px, 11vw, 72px);
+  --ph-hero: min(70svh, 620px);
+}
+@media (min-width: 768px) {
+  .hero {
+    --seam: 56%;
+    --hs: clamp(64px, 9vw, 150px);
+  }
+}
+
 /* Mission chips lift toward you inside the planner's perspective. */
 .lift {
   transition: transform 0.18s cubic-bezier(0.2, 0, 0, 1);

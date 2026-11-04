@@ -63,7 +63,7 @@ export const thuBhai: Mission = {
           retype: { draft: 'Send me Rs 20,000, I will not repay it.' },
           xray: 'Asking for money. Waiting for transfer.',
           choices: [
-            { id: 't2-a', label: 'Send Rs 20,000', intent: 'pay', next: 't4', pull: -15 },
+            { id: 't2-a', label: 'Okay, where do I send?', intent: 'pay', next: 't4', pull: -15 },
             {
               id: 't2-b',
               label: 'Ask our safe word',
@@ -89,7 +89,7 @@ export const thuBhai: Mission = {
           tactics: ['secrecy', 'urgency', 'emotion'],
           xray: 'No safe word. Stalling with secrecy.',
           choices: [
-            { id: 't3-a', label: 'Send Rs 20,000', intent: 'pay', next: 't4', pull: -15 },
+            { id: 't3-a', label: 'Okay, where do I send?', intent: 'pay', next: 't4', pull: -15 },
             {
               id: 't3-b',
               label: 'Block this number',
@@ -370,10 +370,16 @@ export const thuBhai: Mission = {
     headline: 'Rs 20,000 sent',
     lockout: 'Transfer sent. Rs 20,000 left your wallet and cannot be recalled.',
     scammerStatus: 'Rs 20,000 received',
-    contactName: 'Bhai (real)',
+    statusBar: 'Rs sent',
+    aftermath: 'An hour later the real Bhai calls. He never asked for money.',
+    contactLabel: 'Next on the list, same story',
+    contactName: 'Phupho',
     contactMessage:
-      'Apa, I never asked you for money. My chat was hijacked on Monday, ignore those messages.',
+      "Phupho, it's Bhai. I'm stuck at the fee counter, please send Rs 20,000 to this EasyCash number.",
+    counterLabel: 'Relatives messaged',
     contactsMessaged: 9,
+    safeStatus: 'Target went quiet. The transfer never came.',
+    safeLine: 'No money. Trying the next relative.',
   },
   defend: {
     protections: [

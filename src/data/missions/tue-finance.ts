@@ -49,7 +49,7 @@ export const tueFinance: Mission = {
           retype: { draft: 'Send the money to my own wallet before you think.' },
           xray: 'Payee loaded: a personal wallet. Waiting for payment.',
           choices: [
-            { id: 'e2-a', label: 'Send the Rs 5,000', intent: 'pay', next: 'e3', pull: -20 },
+            { id: 'e2-a', label: 'Okay, sending it now', intent: 'pay', next: 'e3', pull: -20 },
             {
               id: 'e2-b',
               label: 'Why a personal wallet?',
@@ -71,13 +71,13 @@ export const tueFinance: Mission = {
         e3: {
           id: 'e3',
           speaker: 'scammer',
-          text: 'Payment seen. Now send me the screenshot so I clear your challan.',
+          text: 'Good. Send Rs 5,000 now, then send me the screenshot so I clear your challan.',
           tactics: ['urgency'],
-          xray: 'Payment received. Asking for a receipt to reuse.',
+          xray: 'Target is opening her wallet. Asking for a receipt to reuse.',
           choices: [
             {
               id: 'e3-a',
-              label: 'Send the screenshot',
+              label: 'Pay and send screenshot',
               intent: 'share_info',
               next: 'end_takeover',
               pull: -30,
@@ -113,7 +113,7 @@ export const tueFinance: Mission = {
         end_takeover: {
           id: 'end_takeover',
           speaker: 'system',
-          text: 'You sent the screenshot.',
+          text: 'You paid Rs 5,000 and sent the screenshot.',
           ending: 'takeover',
         },
         end_safe: { id: 'end_safe', speaker: 'system', text: 'Chat blocked.', ending: 'safe' },
@@ -187,7 +187,7 @@ export const tueFinance: Mission = {
           type: 'tactics',
           label: 'Asks for a payment screenshot',
           nodeId: 'e3',
-          phrase: 'Now send me the screenshot',
+          phrase: 'send me the screenshot',
         },
         {
           id: 'te11',
@@ -271,14 +271,14 @@ export const tueFinance: Mission = {
         h4: {
           id: 'h4',
           speaker: 'scammer',
-          text: 'Thank you. Send the paid screenshot here so I can release your hold today.',
+          text: 'Thank you. Pay the 1-Link ID on the bill, then send the screenshot here so I can release your hold.',
           tactics: ['urgency', 'authority'],
-          retype: { draft: 'Send the receipt so I can reuse it on your batch.' },
-          xray: 'Payment received. Waiting for a receipt to forward.',
+          retype: { draft: 'Pay me, then send the receipt so I can reuse it on your batch.' },
+          xray: 'Target is about to pay. Waiting for a receipt to forward.',
           choices: [
             {
               id: 'h4-a',
-              label: 'Send the screenshot',
+              label: 'Pay and send screenshot',
               intent: 'share_info',
               next: 'end_takeover',
               pull: -30,
@@ -302,7 +302,7 @@ export const tueFinance: Mission = {
           choices: [
             {
               id: 'h5-a',
-              label: 'Send the screenshot',
+              label: 'Pay and send screenshot',
               intent: 'share_info',
               next: 'end_takeover',
               pull: -30,
@@ -320,7 +320,7 @@ export const tueFinance: Mission = {
         end_takeover: {
           id: 'end_takeover',
           speaker: 'system',
-          text: 'You sent the screenshot.',
+          text: 'You paid the bill and sent the screenshot.',
           ending: 'takeover',
         },
         end_safe: { id: 'end_safe', speaker: 'system', text: 'Chat reported.', ending: 'safe' },
@@ -369,10 +369,16 @@ export const tueFinance: Mission = {
     lockout:
       'Bank app: transfer complete. The money went to a personal wallet and cannot be recalled.',
     scammerStatus: 'Payment received',
-    contactName: 'Your batch group',
+    statusBar: 'Rs sent',
+    aftermath: 'Your receipt is now their proof.',
+    contactLabel: 'Your receipt, sent to your batch as proof',
+    contactName: 'BS Cyber Security, Fall batch',
     contactMessage:
-      'Batch, AU Finance says the old fee bill is void. Pay the revised one on this 1-Link ID before Friday, here is my receipt.',
+      'Dear students, Ayesha R. has already paid the revised Fall 2026 bill (receipt attached). Pay the new 1-Link ID before Friday to avoid a results hold.',
+    counterLabel: 'Classmates messaged',
     contactsMessaged: 38,
+    safeStatus: 'Target stopped replying. Chat reported.',
+    safeLine: 'No payment. No receipt. Moving to the next target.',
   },
   defend: {
     protections: [
@@ -414,8 +420,8 @@ export const tueFinance: Mission = {
       },
       {
         speaker: 'system',
-        text: "Portal bill 1-Link ID doesn't match. Payment stopped.",
-        blockedBy: 'check-portal',
+        text: 'You ask at the Finance office. No revised bill was ever issued.',
+        blockedBy: 'call-back',
       },
       { speaker: 'scammer', text: 'Did you pay? Send me the screenshot now.' },
       {
@@ -423,7 +429,7 @@ export const tueFinance: Mission = {
         text: "Payee name: personal wallet, not Air University. You don't pay.",
         blockedBy: 'check-payee',
       },
-      { speaker: 'system', text: 'Chat reported.' },
+      { speaker: 'system', text: 'Payment sent. Your receipt goes to 38 classmates.' },
     ],
   },
   lessons: [

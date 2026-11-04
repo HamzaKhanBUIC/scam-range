@@ -1,5 +1,6 @@
 import {
   BookOpen,
+  House,
   CircleHelp,
   Eye,
   Hand,
@@ -33,14 +34,26 @@ const STEPS: { label: string; phases: Phase[] }[] = [
 ]
 
 const GUIDE = [
-  { Icon: PhoneCall, title: 'Answer the call', body: 'A scammer contacts you. Pick up and stay calm.' },
+  {
+    Icon: PhoneCall,
+    title: 'Answer the call',
+    body: 'A scammer contacts you. Pick up and stay calm.',
+  },
   {
     Icon: MessageSquareReply,
     title: 'Reply with a chip or type',
     body: 'The yellow dot on the bar shows how big a choice is, not which way it pulls.',
   },
-  { Icon: Eye, title: "Watch the scammer's x-ray phone", body: 'See what they plan while you talk.' },
-  { Icon: Hand, title: 'Find the tricks in the debrief', body: 'Tap the lines where they pressured or fooled you.' },
+  {
+    Icon: Eye,
+    title: "Watch the scammer's x-ray phone",
+    body: 'See what they plan while you talk.',
+  },
+  {
+    Icon: Hand,
+    title: 'Find the tricks in the debrief',
+    body: 'Tap the lines where they pressured or fooled you.',
+  },
   {
     Icon: ShieldCheck,
     title: 'Switch on protections and replay',
@@ -52,10 +65,14 @@ export function TopBar({
   state,
   dispatch,
   onHome,
+  onWeek,
 }: {
   state: GameState
   dispatch: Dispatch<Action>
-  onHome?: () => void
+  /** Back to the home page. */
+  onHome: () => void
+  /** Leave live mode and show the week. */
+  onWeek: () => void
 }) {
   const [qr, setQr] = useState(false)
   const [sources, setSources] = useState(false)
@@ -68,11 +85,8 @@ export function TopBar({
       <button
         type="button"
         className="press flex min-h-11 items-center gap-2.5 font-display text-[22px] font-semibold tracking-tight text-ink"
-        onClick={() => {
-          onHome?.()
-          dispatch({ type: 'RESET' })
-        }}
-        aria-label="Scam Range, back to the week"
+        onClick={onHome}
+        aria-label="Scam Range, back to the home page"
       >
         <SplitMark />
         Scam Range
@@ -112,6 +126,14 @@ export function TopBar({
       </nav>
 
       <div className="ml-auto flex gap-1">
+        <button
+          type="button"
+          className="btn-line min-h-11 px-3"
+          onClick={onHome}
+          title="Back to the main website"
+        >
+          <House className="size-5" strokeWidth={2.25} aria-hidden /> Home
+        </button>
         <button type="button" className="btn-quiet" onClick={() => setGuide(true)}>
           <CircleHelp className="size-5" strokeWidth={2.25} aria-hidden />{' '}
           <span className="hidden min-[1400px]:inline">How to play</span>
@@ -131,7 +153,7 @@ export function TopBar({
           type="button"
           className="btn-quiet"
           onClick={() => {
-            onHome?.()
+            onWeek()
             dispatch({ type: 'RESET' })
           }}
         >
@@ -171,8 +193,8 @@ export function TopBar({
               <span className="font-semibold">Senior</span> = hard to spot (NIST Phish Scale).
             </p>
             <p>
-              <span className="font-semibold">Live scammer (AI):</span> an AI scammer adapts to
-              what you type. If the AI is offline a scripted scammer takes over.
+              <span className="font-semibold">Live scammer (AI):</span> an AI scammer adapts to what
+              you type. If the AI is offline a scripted scammer takes over.
             </p>
           </div>
         </SheetContent>

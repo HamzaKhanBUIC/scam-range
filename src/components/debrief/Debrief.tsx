@@ -63,7 +63,7 @@ export function Debrief({ state, dispatch }: { state: GameState; dispatch: Dispa
               const isSel = selected === l.id
               const missed = state.miss?.lineId === l.id && !cited
               return (
-                <li key={l.id} className="relative">
+                <li key={l.id} className="relative" data-line={l.id}>
                   <button
                     type="button"
                     aria-pressed={isSel}

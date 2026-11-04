@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { getMission, getScript, type GameState } from '@/game/engine'
 import type { Typing } from '@/game/pacing'
 import { TACTICS, TACTIC_ORDER } from '@/game/tactics'
-import type { ReplayBeat, Tactic } from '@/game/types'
+import type { ReplayBeat, Tactic, TakeoverScript } from '@/game/types'
 import { Avatar, PhoneFrame, StatusBar } from '@/components/phone/PhoneFrame'
 import { initials } from '@/lib/initials'
 import { cn } from '@/lib/utils'
@@ -37,7 +37,7 @@ export function ScammerPhone({
       : takeover
         ? mission.takeover.scammerStatus
         : safe
-          ? 'Target hung up. Call ended.'
+          ? mission.takeover.safeStatus
           : state.phase === 'replay'
             ? replay.wall
               ? 'Blocked. Attack failed.'
@@ -87,16 +87,11 @@ export function ScammerPhone({
         </section>
 
         {takeover ? (
-          <Takeover
-            step={takeoverStep}
-            contact={mission.takeover.contactName}
-            message={mission.takeover.contactMessage}
-            total={mission.takeover.contactsMessaged}
-          />
+          <Takeover step={takeoverStep} t={mission.takeover} />
         ) : safe ? (
           <section className="flex items-center gap-3 font-sans text-[17px] text-night-ink-2">
-            <PhoneOff className="size-6" strokeWidth={2.25} aria-hidden /> No code. No account.
-            Moving to the next target.
+            <PhoneOff className="size-6 shrink-0" strokeWidth={2.25} aria-hidden />{' '}
+            {mission.takeover.safeLine}
           </section>
         ) : state.phase === 'replay' ? (
           <ReplayLog beats={replay.beats} />
@@ -162,18 +157,8 @@ function PlaybookRow({ tactic, lit }: { tactic: Tactic; lit: boolean }) {
   )
 }
 
-function Takeover({
-  step,
-  contact,
-  message,
-  total,
-}: {
-  step: number
-  contact: string
-  message: string
-  total: number
-}) {
-  const count = useCount(step >= 4 ? total : 0)
+function Takeover({ step, t }: { step: number; t: TakeoverScript }) {
+  const count = useCount(step >= 4 ? t.contactsMessaged : 0)
   return (
     <section className="font-sans" aria-label="What the scammer does with your account">
       <AnimatePresence>
@@ -184,8 +169,8 @@ function Takeover({
             animate={{ opacity: 1, y: 0 }}
             transition={enter}
           >
-            <p className="text-[13px] text-night-ink-2">Your chats, opened as you</p>
-            <p className="mt-1 text-[17px] font-semibold">{contact}</p>
+            <p className="text-[13px] text-night-ink-2">{t.contactLabel}</p>
+            <p className="mt-1 text-[17px] font-semibold">{t.contactName}</p>
           </motion.div>
         )}
         {step >= 4 && (
@@ -196,13 +181,13 @@ function Takeover({
             animate={{ opacity: 1, scale: 1 }}
             transition={enter}
           >
-            {message}
+            {t.contactMessage}
           </motion.p>
         )}
       </AnimatePresence>
       {step >= 4 && (
         <p className="num mt-4 font-mono text-[18px] text-scam" aria-live="polite">
-          Contacts messaged: {count}
+          {t.counterLabel}: {count}
         </p>
       )}
     </section>

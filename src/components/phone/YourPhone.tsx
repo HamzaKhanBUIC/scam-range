@@ -34,7 +34,7 @@ export function YourPhone({
 }) {
   const mission = getMission(state.missionId)
   const lostIt = state.phase === 'outcome' && state.outcome === 'takeover'
-  const broken = lostIt && takeoverStep >= 0 ? 'Signed out' : null
+  const broken = lostIt && takeoverStep >= 0 ? mission.takeover.statusBar : null
 
   return (
     <PhoneFrame tone="day" label="Your phone">
@@ -63,7 +63,7 @@ export function YourPhone({
           >
             <PhoneOff className="size-8 text-scam" strokeWidth={2.25} aria-hidden />
             <p className="text-[20px] leading-snug font-semibold">{mission.takeover.lockout}</p>
-            <p className="text-[15px] text-night-ink-2">You can't read your own chats any more.</p>
+            <p className="text-[15px] text-night-ink-2">{mission.takeover.aftermath}</p>
           </motion.div>
         )}
       </AnimatePresence>
@@ -123,6 +123,7 @@ export function YourPhone({
 function LockScreen({ state, onAnswer }: { state: GameState; onAnswer: () => void }) {
   const mission = getMission(state.missionId)
   const isCall = mission.channel === 'call'
+  const isVoice = mission.channel === 'voice'
   return (
     <div className="flex flex-1 flex-col items-center px-6 pt-10 pb-8 text-center">
       <p className="num font-display text-[64px] leading-none font-medium tracking-tight">11:42</p>
@@ -139,7 +140,9 @@ function LockScreen({ state, onAnswer }: { state: GameState; onAnswer: () => voi
           <Avatar initials={mission.caller.initials} tone="ink" />
           <div className="min-w-0">
             <p className="text-[17px] font-semibold">{mission.caller.name}</p>
-            <p className="text-[15px] text-ink-2">{isCall ? 'Incoming call' : 'New voice note'}</p>
+            <p className="text-[15px] text-ink-2">
+              {isCall ? 'Incoming call' : isVoice ? 'New voice note' : 'New message'}
+            </p>
           </div>
         </div>
       </motion.div>
@@ -148,14 +151,16 @@ function LockScreen({ state, onAnswer }: { state: GameState; onAnswer: () => voi
           type="button"
           onClick={onAnswer}
           autoFocus
-          className="press flex min-h-16 w-full items-center justify-center gap-3 rounded-full bg-secure text-[18px] font-semibold text-white"
+          className="press flex min-h-16 w-full items-center justify-center gap-3 rounded-full bg-[#0b7a5f] text-[18px] font-semibold text-white hover:bg-[#09664f]"
           animate={{ rotate: [0, -2, 2, -2, 2, 0] }}
           transition={{ duration: 0.5, repeat: Infinity, repeatDelay: 1.6 }}
         >
           {isCall ? (
             <Phone className="size-6" strokeWidth={2.25} />
-          ) : (
+          ) : isVoice ? (
             <AudioLines className="size-6" strokeWidth={2.25} />
+          ) : (
+            <MessageCircle className="size-6" strokeWidth={2.25} />
           )}
           {isCall ? 'Answer the call' : 'Open the message'}
         </motion.button>
