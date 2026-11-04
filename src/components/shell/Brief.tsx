@@ -93,8 +93,10 @@ export function Brief({ state, dispatch }: { state: GameState; dispatch: Dispatc
                       className={day === 'Mon' ? 'btn-you' : 'btn-line'}
                       onClick={() => dispatch({ type: 'START', missionId: m.id, difficulty: d })}
                     >
-                      <Play className="size-4" strokeWidth={2.5} aria-hidden /> Play{' '}
-                      {day === 'Mon' ? 'Monday' : 'Thursday'}
+                      <Play className="size-4" strokeWidth={2.5} aria-hidden /> Play
+                      <span className="sr-only sm:not-sr-only">
+                        {day === 'Mon' ? 'Monday' : 'Thursday'}
+                      </span>
                     </button>
                   </>
                 ) : (
