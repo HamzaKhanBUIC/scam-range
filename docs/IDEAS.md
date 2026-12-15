@@ -18,7 +18,7 @@
 > - [ ] Ask the organisers: "We set up our dev environment and planned beforehand; all project code is written today. OK?"
 >
 > **At 11:30, in this order:**
-> 1. In PowerShell, run `& "C:\Users\Work\Desktop\Claude Laptop Setup\scripts\start-event.ps1"`. This gives a fresh git history plus a new private GitHub repo `scam-range`, and it also removes the old dry-run toy branch.
+> 1. In PowerShell, run `& "<setup-dir>\scripts\start-event.ps1"`. This gives a fresh git history plus a new private GitHub repo `scam-range`, and it also removes the old dry-run toy branch.
 > 2. Open `hackathon-app` as the Claude session folder, choose **Plan** mode, and paste everything below the line in [BUILD_PROMPT.md](BUILD_PROMPT.md).
 > 3. Approve the plan, switch to Auto mode, and add your key with `npx vercel env add GROQ_API_KEY`.
 >

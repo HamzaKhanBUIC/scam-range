@@ -13,7 +13,7 @@ The CSAW 2026 hackathon started at 11:30, with about 2 h to build (Rule 3: every
 
 **Lesson:** _Scammers don't hack phones, they hack people. Spot the tricks, never give the code._
 
-**Inputs:** docs in `C:\Users\Work\Desktop\Claude Laptop Setup\` (WALKTHROUGH, ORCHESTRATION, IDEAS, GAME_BIBLE, DESIGN_SYSTEM, SHOWTIME). All six have been read.
+**Inputs:** docs in `docs/` (WALKTHROUGH, ORCHESTRATION, IDEAS, GAME_BIBLE, DESIGN_SYSTEM, SHOWTIME). All six have been read.
 
 **Decided (no re-litigating):** Direction A "Daylight vs Darkness", English with light Pakistani flavour, Groq for live AI, scripted mode must be a complete game offline.
 
